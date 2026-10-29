@@ -71,12 +71,6 @@ static constexpr int PIN_BTN_BACK = 26;
 static constexpr int PIN_RTC_SDA  = 21;
 static constexpr int PIN_RTC_SCL  = 22;
 
-// --- RESERVED, do not use -----------------------------------------------------
-// GPIO 19 / 13 / 27 are kept free for an XPT2046 touch controller in a later
-// phase (T_MISO / T_CS / T_IRQ); T_CS moved from 21 to 13 when the RTC took
-// 21. Nothing in this firmware touches them, which is also why TFT_MISO is
-// set to -1 in platformio.ini — the panel is write-only.
-
 // -----------------------------------------------------------------------------
 //  Timing (all non-blocking millis() schedules)
 // -----------------------------------------------------------------------------

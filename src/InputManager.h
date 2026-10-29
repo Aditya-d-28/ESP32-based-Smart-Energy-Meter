@@ -4,8 +4,8 @@
 
 // =============================================================================
 //  InputManager — the ONLY place in this firmware that touches the encoder or
-//  button pins. Everything above it speaks UiEvent. Swapping to a touchscreen
-//  in a later phase means replacing this file and nothing else.
+//  button pins. Everything above it speaks UiEvent. Changing the input hardware
+//  means replacing this file and nothing else.
 //
 //  Note this header pulls in no Arduino types, so MenuSystem (which needs
 //  UiEvent) stays host-compilable for test/test_logic.cpp.

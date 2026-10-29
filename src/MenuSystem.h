@@ -6,7 +6,7 @@
 // =============================================================================
 //  MenuSystem — navigation as a data-driven tree.
 //
-//  Adding "Bill", "Pay by QR", "Wi-Fi Setup" or "Alerts" in a later phase means
+//  Adding a screen (a "Wi-Fi Setup" page, say) means
 //  adding a row to MENU_NODES (and a ScreenId to render it). It must never mean
 //  editing handle(), which knows only about parents, children and cursors.
 //
