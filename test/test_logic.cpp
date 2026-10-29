@@ -16,11 +16,13 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <initializer_list>
 
 #include "Billing.h"
 #include "EnergyStore.h"  // whDelta(), elapsedMs() — the Arduino half is guarded out
 #include "InputManager.h"  // quadStep(), takeDetent()
 #include "MenuSystem.h"
+#include "RtcClock.h"
 
 static bool near(double a, double b, double eps = 1e-9) {
     return std::fabs(a - b) < eps;
@@ -361,7 +363,24 @@ static void testEncoder() {
     }
 }
 
+static void testRtc() {
+    // 2026-10-28 10:00:00 UTC, a Wednesday.
+    const uint32_t t = 1793181600UL;
+    uint8_t r[7];
+    epochToRegs(t, r);
+    assert(r[6] == 0x26 && r[5] == 0x10 && r[4] == 0x28);
+    assert(r[2] == 0x10 && r[1] == 0 && r[0] == 0);
+    assert(r[3] == 4);
+    assert(regsToEpoch(r) == t);
+    // Leap day and the last second of a year round-trip too.
+    for (uint32_t s : {951782400UL, 1709164799UL, 1735689599UL, 4102444799UL}) {
+        epochToRegs(s, r);
+        assert(regsToEpoch(r) == s);
+    }
+}
+
 int main() {
+    testRtc();
     testElapsed();
     testIntegration();
     testBill();

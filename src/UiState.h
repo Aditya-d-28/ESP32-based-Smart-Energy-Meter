@@ -20,7 +20,8 @@ struct NetStatus {
     char     apIp[16]  = "";
     StaState sta       = StaState::OFF;
     char     staIp[16] = "";
-    uint32_t epoch     = 0;   // wall clock in seconds, 0 until NTP has set it
+    uint32_t epoch     = 0;   // wall clock in seconds, 0 until NTP or the RTC set it
+    bool     rtcOk     = false;  // a DS3231 answered at boot
 };
 
 struct UiState {

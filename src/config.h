@@ -65,10 +65,16 @@ static constexpr int PIN_ENC_B    = 33;  // DT
 static constexpr int PIN_ENC_SW   = 25;  // push = SELECT
 static constexpr int PIN_BTN_BACK = 26;
 
+// --- DS3231 mini RTC (I2C, the ESP32's default pins) --------------------------
+// Powered from 3V3; the module carries its own 4.3 k pull-ups. Its 5th pin is
+// GND and is unlabelled: a ground on NC leaves the RTC answering only sometimes.
+static constexpr int PIN_RTC_SDA  = 21;
+static constexpr int PIN_RTC_SCL  = 22;
+
 // --- RESERVED, do not use -----------------------------------------------------
-// GPIO 19 / 21 / 27 are kept free for an XPT2046 touch controller in a later
-// phase (T_MISO / T_CS / T_IRQ). Nothing in this firmware touches them, which is
-// also why TFT_MISO is set to -1 in platformio.ini — the panel is write-only.
+// GPIO 19 / 13 / 27 are kept free for an XPT2046 touch controller in a later
+// phase (T_MISO / T_CS / T_IRQ); T_CS moved from 21 to 13 when the RTC took
+// 21. Nothing in this firmware touches them, which is also why TFT_MISO is set to -1 in platformio.ini — the panel is write-only.
 
 // -----------------------------------------------------------------------------
 //  Timing (all non-blocking millis() schedules)
@@ -145,6 +151,10 @@ static constexpr uint16_t HTTP_PORT = 80;
 // A station hunting for an absent router scans every channel, and the hotspot
 // has to follow it — which knocks phones off the dashboard. So it gives up.
 static constexpr uint32_t STA_GIVEUP_MS = 30000;
+
+// Blynk push period, set by BLYNK_LIVE in secrets.h. Every value sent is one
+// message against the free plan's 30k/month.
+static constexpr uint32_t BLYNK_PUSH_MS = BLYNK_LIVE ? 5000 : 300000;
 
 // India Standard Time, POSIX form (the sign is inverted: UTC+5:30).
 #define TZ_INFO     "IST-5:30"

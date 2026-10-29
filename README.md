@@ -1,7 +1,7 @@
 # ESP32 Smart Energy Meter — Phase 2
 
 Replicates a standard Indian household energy meter: measures, accumulates kWh,
-survives power cuts, and drives a 2.8" TFT with a rotary encoder. Phase 2 adds a
+survives power cuts, and drives a 2.4" TFT with a rotary encoder. Phase 2 adds a
 BESCOM electricity bill, a UPI QR code to pay it, and a Wi-Fi dashboard.
 
 **Phase 1 (unchanged):** measurement, our own kWh accumulator, NVS persistence,
@@ -29,7 +29,7 @@ nothing new on the bench; the rest need hardware.
 > disagree — then fix `src/config.h` and the matching `build_flags` in
 > `platformio.ini`. The build will stop you if you change only one of them.
 
-### ILI9341 TFT (2.8", 320×240, SPI)
+### ILI9341 TFT (2.4", 320×240, SPI)
 
 | TFT pin | ESP32 GPIO | Notes |
 |---|---|---|
@@ -72,8 +72,20 @@ external resistors, no external pull-ups.
 
 ### Reserved — leave unwired
 
-**GPIO 19, 21, 27** are kept free for an XPT2046 touch controller in a later
+**GPIO 19, 13, 27** are kept free for an XPT2046 touch controller in a later
 phase. Nothing in this firmware references them.
+
+### DS3231 mini RTC
+
+| Mini pin | ESP32 |
+|---|---|
+| + | 3V3 (not 5 V) |
+| D (SDA) | **21** |
+| C (SCL) | **22** |
+| NC | — |
+| 5th pin, unlabelled (−) | GND — not NC; on NC the RTC answers only sometimes |
+
+The RTC sets the clock at boot; every NTP sync writes the correct time back.
 
 ### Why these pins and not others
 

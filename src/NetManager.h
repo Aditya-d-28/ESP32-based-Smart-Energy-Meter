@@ -35,4 +35,6 @@ private:
     NetStatus      status_;
     const UiState *st_        = nullptr;   // valid only inside tick()
     uint32_t       staSinceMs_ = 0;
+    uint32_t       blynkLastMs_ = 0;      // 0 = push at the next chance
+    bool           blynkUp_     = false;
 };

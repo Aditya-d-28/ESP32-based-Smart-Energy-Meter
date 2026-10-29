@@ -1,10 +1,16 @@
 #include "NetManager.h"
 #include "EnergyStore.h"  // elapsedMs()
+#include "RtcClock.h"
+#include <esp_sntp.h>
+#include <sys/time.h>
 #include "dashboard_html.h"
 #include <WiFi.h>
 #include <math.h>
 #include <sdkconfig.h>
 #include <time.h>
+#ifdef BLYNK_AUTH_TOKEN
+#include <BlynkSimpleEsp32.h>
+#endif
 
 // WebServer is synchronous: handleClient() returns only once a response has
 // been handed to the TCP stack. While it fits in the socket's send buffer that
@@ -43,6 +49,29 @@ struct Json {
     void close()                         { s += '}'; }
 };
 
+#ifdef BLYNK_AUTH_TOKEN
+// Datastreams on blynk.cloud: V0 voltage, V1 current, V2 power, V3 energy
+// (kWh), V4 running bill (Rs), V5 power factor, V6 frequency. A failed read
+// sends nothing for that value rather than a fake 0.
+void pushBlynk(const UiState &st) {
+    const Reading &r = *st.reading;
+    if (st.commsOk) Blynk.virtualWrite(V2, r.power_W);
+    Blynk.virtualWrite(V3, st.totalWh / 1000.0);
+    Blynk.virtualWrite(V4, st.cycleBill.total);
+#if BLYNK_LIVE
+    if (st.commsOk) {
+        Blynk.virtualWrite(V0, r.voltage_V);
+        Blynk.virtualWrite(V1, r.current_A);
+        Blynk.virtualWrite(V5, r.powerFactor);
+        Blynk.virtualWrite(V6, r.frequency_Hz);
+    }
+#endif
+}
+#endif
+
+// Set from the SNTP task; tick() copies the fresh time into the RTC.
+volatile bool ntpSynced = false;
+
 void putBill(Json &j, const Bill &b) {
     j.num("kwh", b.units, 4);
     j.num("energy", b.energy, 2);
@@ -60,6 +89,8 @@ bool NetManager::begin() {
     // this project counts its erase cycles.
     WiFi.persistent(false);
 
+    status_.rtcOk = rtcBegin(PIN_RTC_SDA, PIN_RTC_SCL);
+
     const bool wantSta = WIFI_STA_SSID[0] != '\0';
     WiFi.mode(wantSta ? WIFI_AP_STA : WIFI_AP);
     const bool apOk = WiFi.softAP(WIFI_AP_SSID, WIFI_AP_PASSWORD);
@@ -73,7 +104,17 @@ bool NetManager::begin() {
 
     // Also sets TZ, so a bill date stored on an earlier boot prints in IST
     // even when this boot never reaches the internet.
+    sntp_set_time_sync_notification_cb([](struct timeval *) { ntpSynced = true; });
     configTzTime(TZ_INFO, NTP_SERVER1, NTP_SERVER2);
+
+    // The RTC sets the clock now; NTP corrects it whenever the internet is up.
+    if (status_.rtcOk) {
+        const timeval tv{(time_t)rtcRead(), 0};
+        if ((uint32_t)tv.tv_sec >= EPOCH_VALID_AFTER) {
+            settimeofday(&tv, nullptr);
+            status_.epoch = tv.tv_sec;  // so the boot log and anything before tick() see it
+        }
+    }
 
     server_.on("/", HTTP_GET, [this]() {
         server_.send_P(200, "text/html", DASHBOARD_HTML);
@@ -81,6 +122,9 @@ bool NetManager::begin() {
     server_.on("/api", HTTP_GET, [this]() { handleApi(); });
     server_.onNotFound([this]() { server_.send(404, "text/plain", "not found"); });
     server_.begin();
+#ifdef BLYNK_AUTH_TOKEN
+    Blynk.config(BLYNK_AUTH_TOKEN);  // connects later, from tick(), once online
+#endif
     return apOk;
 }
 
@@ -121,6 +165,28 @@ void NetManager::tick(uint32_t now_ms, const UiState &st) {
 
     const uint32_t t = (uint32_t)time(nullptr);
     status_.epoch    = t >= EPOCH_VALID_AFTER ? t : 0;
+
+    if (ntpSynced && status_.rtcOk && status_.epoch) {
+        ntpSynced = false;
+        rtcWrite(status_.epoch);
+    }
+
+#ifdef BLYNK_AUTH_TOKEN
+    if (status_.sta == StaState::CONNECTED) {
+        // ponytail: while the cloud is unreachable, Blynk.run() retries its
+        // TCP connect inline and can stall loop() ~3 s per try. Move Blynk to
+        // its own task on core 0 if that freezes the buttons in practice.
+        Blynk.run();
+        if (Blynk.connected() && (blynkLastMs_ == 0 || elapsedMs(now_ms, blynkLastMs_) >= BLYNK_PUSH_MS)) {
+            blynkLastMs_ = now_ms | 1;  // never 0, so "0" keeps meaning "push now"
+            pushBlynk(st);
+        }
+        if (Blynk.connected() != blynkUp_) {
+            blynkUp_ = !blynkUp_;
+            Serial.println(blynkUp_ ? F("# Blynk connected") : F("# Blynk disconnected"));
+        }
+    }
+#endif
 }
 
 void NetManager::handleApi() {

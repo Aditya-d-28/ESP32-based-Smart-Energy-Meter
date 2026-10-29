@@ -19,3 +19,13 @@
 // Who the bill QR pays, e.g. "yourname@okaxis". Empty disables the QR.
 #define UPI_VPA           ""
 #define UPI_PAYEE_NAME    ""
+
+// Blynk cloud dashboard, optional. Uncomment and fill from blynk.cloud
+// (Devices -> your device -> Device info). Left out, Blynk is not built in.
+// #define BLYNK_TEMPLATE_ID   ""
+// #define BLYNK_TEMPLATE_NAME ""
+// #define BLYNK_AUTH_TOKEN    ""
+// 1 = all 7 values every 5 s, for demo day only: the free plan's 30k
+// messages/month run out in ~6 h and lock the device out for 30 days.
+// 0 = power, energy and bill every 5 min (~26k/month).
+#define BLYNK_LIVE 0

@@ -104,6 +104,12 @@ void setup() {
     } else {
         Serial.println(F("# Wi-Fi hotspot failed to start - dashboard unavailable"));
     }
+    if (net.status().rtcOk) {
+        Serial.print(F("# RTC: DS3231 found, clock "));
+        Serial.println(net.epoch() ? F("set from it") : F("not set yet (waits for NTP)"));
+    } else {
+        Serial.println(F("# RTC: no DS3231 on SDA 21 / SCL 22 - clock comes from NTP only"));
+    }
 #ifdef SECRETS_ARE_EXAMPLE
     Serial.println(F("# using secrets.example.h - default hotspot password, no UPI payee"));
 #endif
