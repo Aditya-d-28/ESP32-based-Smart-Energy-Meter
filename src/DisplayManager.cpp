@@ -119,7 +119,7 @@ bool DisplayManager::begin() {
     tft_.writecommand(0x36);                 // MADCTL
     tft_.writedata(TFT_MADCTL_LANDSCAPE);    // see config.h for why, and how to re-derive
 
-    // With MISO unwired (GPIO19 is reserved for touch) the panel cannot be read
+    // With MISO unwired (the panel is write-only) the panel cannot be read
     // back, so a dead ribbon cable is genuinely undetectable from here. What we
     // CAN catch is the common build mistake: driver macros that disagree with
     // the physical panel. Everything downstream no-ops if this fails, and
@@ -410,12 +410,8 @@ void DisplayManager::drawPay(const UiState &st) {
     fmtTime(buf, sizeof buf, st.lastBillEpoch, "%d-%m-%Y", "date unknown");
     tft_.drawString(buf, PAY_X, 148, 2);
 
-    // Kept short on purpose: every character past ~106 bytes pushes the code up
-    // a QR version, and each version shrinks the modules on a 180 px square.
-    char note[4 + FIELD_LEN], uri[200];
-    fmtTime(buf, sizeof buf, st.lastBillEpoch, " %d-%m-%Y", "");
-    snprintf(note, sizeof note, "Bill%s", buf);
-    if (!buildUpiUri(uri, sizeof uri, UPI_VPA, UPI_PAYEE_NAME, st.lastBill.total, note)) {
+    char uri[200];
+    if (!billUpiUri(uri, sizeof uri, UPI_VPA, UPI_PAYEE_NAME, st.lastBill.total, st.lastBillEpoch)) {
         tft_.setTextColor(COL_LABEL, COL_BG);
         tft_.drawString("UPI not set up.", 10, 44, 2);
         tft_.drawString("Put your UPI ID in", 10, 70, 2);

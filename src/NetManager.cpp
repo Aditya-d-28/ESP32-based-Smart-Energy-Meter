@@ -4,6 +4,7 @@
 #include <esp_sntp.h>
 #include <sys/time.h>
 #include "dashboard_html.h"
+#include <qrcode.h>       // ESP-IDF's QR encoder, already in the Arduino core
 #include <WiFi.h>
 #include <math.h>
 #include <sdkconfig.h>
@@ -45,6 +46,9 @@ struct Json {
     void u32(const char *k, uint32_t v)  { key(k); s += String(v); }
     void flag(const char *k, bool v)     { key(k); s += v ? "true" : "false"; }
     void null(const char *k)             { key(k); s += "null"; }
+    // Unescaped: only for strings that cannot hold '"' or '\', like a UPI link
+    // (validated VPA, everything else percent-encoded).
+    void str(const char *k, const char *v) { key(k); s += '"'; s += v; s += '"'; }
     void open(const char *k)             { key(k); s += '{'; }
     void close()                         { s += '}'; }
 };
@@ -68,6 +72,19 @@ void pushBlynk(const UiState &st) {
 #endif
 }
 #endif
+
+// esp_qrcode_generate() reports through a bare callback with no user pointer,
+// so the text it builds goes here. Only set inside handleQr().
+String *qrOut = nullptr;
+
+void qrToText(esp_qrcode_handle_t qr) {
+    const int n = esp_qrcode_get_size(qr);
+    qrOut->reserve(n * (n + 1));
+    for (int y = 0; y < n; y++) {
+        for (int x = 0; x < n; x++) *qrOut += esp_qrcode_get_module(qr, x, y) ? '1' : '0';
+        *qrOut += '\n';
+    }
+}
 
 // Set from the SNTP task; tick() copies the fresh time into the RTC.
 volatile bool ntpSynced = false;
@@ -120,6 +137,7 @@ bool NetManager::begin() {
         server_.send_P(200, "text/html", DASHBOARD_HTML);
     });
     server_.on("/api", HTTP_GET, [this]() { handleApi(); });
+    server_.on("/qr", HTTP_GET, [this]() { handleQr(); });
     server_.onNotFound([this]() { server_.send(404, "text/plain", "not found"); });
     server_.begin();
 #ifdef BLYNK_AUTH_TOKEN
@@ -225,6 +243,11 @@ void NetManager::handleApi() {
         putBill(j, st.lastBill);
         if (st.lastBillEpoch) j.u32("epoch", st.lastBillEpoch);
         else                  j.null("epoch");
+        char uri[200];
+        if (billUpiUri(uri, sizeof uri, UPI_VPA, UPI_PAYEE_NAME, st.lastBill.total, st.lastBillEpoch))
+            j.str("upi", uri);
+        else
+            j.null("upi");
         j.close();
     } else {
         j.null("last_bill");
@@ -236,4 +259,29 @@ void NetManager::handleApi() {
 
     server_.sendHeader("Cache-Control", "no-store");
     server_.send(200, "application/json", j.s);
+}
+
+// The last bill's payment QR as rows of '0'/'1', one row per line: the same
+// link, version cap and error correction as the TFT's Pay page, so both show
+// the same code. Worst case (version 10) is 57 x 58 = 3.3 KB, inside the TCP
+// send buffer like every other response here.
+void NetManager::handleQr() {
+    String out;
+    char   uri[200];
+    if (st_ && st_->hasLastBill &&
+        billUpiUri(uri, sizeof uri, UPI_VPA, UPI_PAYEE_NAME, st_->lastBill.total, st_->lastBillEpoch)) {
+        esp_qrcode_config_t cfg = {};
+        cfg.display_func       = qrToText;
+        cfg.max_qrcode_version = 10;
+        cfg.qrcode_ecc_level   = ESP_QRCODE_ECC_LOW;
+        qrOut = &out;
+        esp_qrcode_generate(&cfg, uri);
+        qrOut = nullptr;
+    }
+    if (out.length() == 0) {
+        server_.send(404, "text/plain", "no bill to pay");
+        return;
+    }
+    server_.sendHeader("Cache-Control", "no-store");
+    server_.send(200, "text/plain", out);
 }

@@ -1,7 +1,9 @@
 #pragma once
 #include <math.h>
 #include <stddef.h>
+#include <stdint.h>
 #include <stdio.h>
+#include <time.h>
 
 // =============================================================================
 //  Billing — turns kWh into rupees, and a bill into a UPI payment link.
@@ -161,4 +163,17 @@ static inline bool buildUpiUri(char *buf, size_t n, const char *vpa, const char 
     *o.p = '\0';
     if (!o.ok) buf[0] = '\0';
     return o.ok;
+}
+
+// The link a closed bill's QR carries, on the TFT and the dashboard alike. The
+// note is the bill's local (IST) date, or just "Bill" if it closed before the
+// clock was set. Kept short: every byte past ~106 pushes the QR up a version.
+static inline bool billUpiUri(char *buf, size_t n, const char *vpa, const char *name,
+                              double amount, uint32_t epoch) {
+    char note[24] = "Bill";
+    if (epoch) {
+        const time_t t = (time_t)epoch;
+        strftime(note + 4, sizeof note - 4, " %d-%m-%Y", localtime(&t));
+    }
+    return buildUpiUri(buf, n, vpa, name, amount, note);
 }

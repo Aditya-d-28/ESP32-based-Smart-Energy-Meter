@@ -260,6 +260,14 @@ static void testUpi() {
     assert(!buildUpiUri(buf, sizeof buf, "", "x", 1.0, "x"));
     char tiny[24];
     assert(!buildUpiUri(tiny, sizeof tiny, "meter@okaxis", "BESCOM Demo", 894.89, "Bill"));
+
+    // A closed bill's link: dated note, or a bare "Bill" before the clock was
+    // set. 06:00 UTC is the same date in IST, so the host's zone can't matter.
+    assert(billUpiUri(buf, sizeof buf, "meter@okaxis", "BESCOM Demo", 894.89, 1789711200UL));
+    assert(std::strcmp(buf, "upi://pay?pa=meter@okaxis&pn=BESCOM%20Demo&am=894.89"
+                            "&cu=INR&tn=Bill%2018-09-2026") == 0);
+    assert(billUpiUri(buf, sizeof buf, "a@b", "x", 1.0, 0));
+    assert(std::strcmp(buf, "upi://pay?pa=a@b&pn=x&am=1.00&cu=INR&tn=Bill") == 0);
 }
 
 static void testHomeCarousel() {

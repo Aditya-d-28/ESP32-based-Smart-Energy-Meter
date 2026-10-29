@@ -58,6 +58,7 @@ h2{font-size:12px;margin:0 0 8px;color:var(--muted);text-transform:uppercase;let
   <div class="row"><span>Closed</span><span id="l_date">---</span></div>
   <div class="row"><span>Units</span><span id="l_kwh">---</span></div>
   <div class="row total"><span>Total</span><span id="l_total">---</span></div>
+  <p><canvas id="qr" hidden></canvas></p><a id="pay" hidden>Pay with a UPI app</a>
  </section>
 </div>
 <div id="foot">Connecting...</div>
@@ -69,6 +70,15 @@ const day=s=>s==null?'date unknown':new Date(s*1000).toLocaleDateString('en-IN',
 function bill(pre,b){
  $(pre+'kwh').textContent=num(b.kwh,3,'kWh');
  ['energy','fixed','surcharge','tax','total'].forEach(k=>{const e=$(pre+k);if(e)e.textContent=rs(b[k]);});
+}
+let qk;
+async function pay(u){
+ if(u===qk)return;
+ const c=$('qr'),a=$('pay');c.hidden=a.hidden=!u;
+ if(u){a.href=u;const r=(await(await fetch('/qr')).text()).trim().split('\n'),s=5,x=c.getContext('2d');
+  c.width=c.height=(r.length+8)*s;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.width);x.fillStyle='#000';
+  r.forEach((l,y)=>[...l].forEach((b,i)=>b>'0'&&x.fillRect((i+4)*s,(y+4)*s,s,s)));}
+ qk=u;
 }
 async function tick(){
  try{
@@ -85,6 +95,7 @@ async function tick(){
   bill('b_',j.bill);
   if(j.last_bill){bill('l_',j.last_bill);$('l_date').textContent=day(j.last_bill.epoch);}
   else{$('l_date').textContent='none closed yet';}
+  await pay(j.last_bill&&j.last_bill.upi);
   const up=j.uptime_s,h=Math.floor(up/3600),m=Math.floor(up/60)%60;
   $('foot').textContent='Updated '+new Date().toLocaleTimeString()+' · meter up '+h+'h '+m+'m'+(j.clock?'':' · meter clock not set');
  }catch(e){$('foot').textContent='Meter unreachable - retrying';}

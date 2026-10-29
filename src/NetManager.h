@@ -30,6 +30,7 @@ public:
 
 private:
     void handleApi();
+    void handleQr();
 
     WebServer      server_{HTTP_PORT};
     NetStatus      status_;

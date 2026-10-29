@@ -11,8 +11,13 @@ graphical UI, encoder navigation, CSV logging over Serial.
 web dashboard over the meter's own hotspot (§13), and a UPI payment QR on the
 TFT (§14). No new libraries: all three come from the Arduino core.
 
-**Still absent:** cloud, OTA, relay, buzzer, GSM, RTC, touch. The first two need
-nothing new on the bench; the rest need hardware.
+**Since Phase 2:** a Blynk cloud dashboard (§13) and a DS3231 real-time clock,
+so bill dates stay right without internet (§1). The meter is housed in an
+enclosure.
+
+**Out of scope:** load protection — relay, overload trip, buzzer. Disconnecting
+a load is a circuit breaker's job, not an energy meter's. Touch input, OTA
+updates and GSM are not planned either.
 
 > **Hardware validation of Phase 1 is still outstanding** (noise floor §9,
 > calibration §10, power-cut test §11). Phase 2 sits on top of that measurement
@@ -69,11 +74,6 @@ external resistors, no external pull-ups.
 | Encoder push (SELECT) | **25** | switch leg 1 |
 | BACK button | **26** | switch leg 1 |
 | Both switches' other leg | GND | |
-
-### Reserved — leave unwired
-
-**GPIO 19, 13, 27** are kept free for an XPT2046 touch controller in a later
-phase. Nothing in this firmware references them.
 
 ### DS3231 mini RTC
 
@@ -259,8 +259,8 @@ Two boundaries are load-bearing:
 
 - **`IMeterSource`.** Nothing above it knows whether a PZEM exists. That is what
   makes bench mode a build flag rather than a fork.
-- **`InputManager`.** Nothing outside it reads GPIO 32/33/25/26. Adding a
-  touchscreen in a later phase means replacing that one file.
+- **`InputManager`.** Nothing outside it reads GPIO 32/33/25/26. Changing the
+  input hardware means replacing that one file.
 
 `MenuSystem` is a table:
 
@@ -400,8 +400,8 @@ on both lines is the fix.
 
 ## 7. A note on TFT MISO
 
-MISO is intentionally left unconnected (`-DTFT_MISO=-1`) so GPIO 19 stays free
-for the future touch controller. The consequence: **the panel cannot be read
+MISO is intentionally left unconnected (`-DTFT_MISO=-1`): the firmware only
+ever writes to the panel. The consequence: **the panel cannot be read
 back**, so `DisplayManager::begin()` cannot detect a dead ribbon cable. What it
 *can* catch is the common build mistake — driver macros that disagree with the
 physical panel — by checking the reported dimensions after `setRotation(1)`.
@@ -665,9 +665,36 @@ carefully. `WiFi.persistent(false)` turns it off; the settings come from
 ### Commissioning, and what it has not been checked against
 
 Serial prints the hotspot name and URL at boot, and warns if the example secrets
-are in use. **None of the Wi-Fi code has been tested on hardware yet.** It
-compiles, but it has not joined a network, served a page or set the clock on the
-bench rig. Run the Phase 2 checks in §11 before relying on it.
+are in use. On the bench rig the hotspot has served the dashboard to a phone,
+the meter has joined a router, and NTP has set the clock (and the RTC). The
+dashboard was **not** reachable through the router: the home router blocks
+devices from reaching each other, so use the hotspot or Blynk for remote view.
+
+### Blynk cloud dashboard
+
+With `BLYNK_TEMPLATE_ID`, `BLYNK_TEMPLATE_NAME` and `BLYNK_AUTH_TOKEN` set in
+`secrets.h`, the meter also pushes to blynk.cloud whenever its router link is up.
+Left out, Blynk is not compiled in at all.
+
+| Datastream | Value |
+|---|---|
+| V0 | Voltage (V) |
+| V1 | Current (A) |
+| V2 | Power (W) |
+| V3 | Energy (kWh) |
+| V4 | Running bill (Rs) |
+| V5 | Power factor |
+| V6 | Frequency (Hz) |
+
+The free plan allows 30,000 messages a month, one per value sent, and locks the
+device out for 30 days past that. So `BLYNK_LIVE` in `secrets.h` picks:
+
+- **0 (default):** V2, V3 and V4 every 5 minutes — about 26,000 a month.
+- **1 (demo day only):** all seven every 5 s. Uses up the month in about
+  6 hours, so set it back to 0 the same day.
+
+A reading the meter does not have (PZEM not answering) is not sent, never sent
+as 0.
 
 ---
 
@@ -680,7 +707,14 @@ upi://pay?pa=<UPI_VPA>&pn=<UPI_PAYEE_NAME>&am=<total>&cu=INR&tn=Bill%20<date>
 ```
 
 Any UPI app opens it with the payee and the amount already filled in. The payee
-is `UPI_VPA` in `secrets.h`. For a demo, use your own UPI ID, and **back out at
+is `UPI_VPA` in `secrets.h`.
+
+The bill is closed from **Billing → Current Bill** by holding SELECT for 1 s, as
+on a meter-reading day; the running bill has no QR.
+
+The **dashboard** shows the same QR under *Last bill* (drawn from `/qr`, rows of
+`0`/`1`), for paying from another phone, plus a **Pay with a UPI app** link that
+opens the UPI app directly on the phone viewing the page. For a demo, use your own UPI ID, and **back out at
 the PIN screen rather than paying**.
 
 - **Scan-only.** The meter cannot know whether a payment went through; that
