@@ -15,9 +15,8 @@ TFT (§14). No new libraries: all three come from the Arduino core.
 so bill dates stay right without internet (§1). The meter is housed in an
 enclosure.
 
-**Out of scope:** load protection — relay, overload trip, buzzer. Disconnecting
-a load is a circuit breaker's job, not an energy meter's. Touch input, OTA
-updates and GSM are not planned either.
+**Future scope:** pairing the meter with relays or smart circuit breakers so
+loads can be switched off remotely.
 
 > **Hardware validation of Phase 1 is still outstanding** (noise floor §9,
 > calibration §10, power-cut test §11). Phase 2 sits on top of that measurement
@@ -319,9 +318,8 @@ sees *is* the string, so that is the right thing to compare.
 ### Colour
 
 Normal state is white on near-black, with cyan on the single number this project
-exists to produce. **Red and amber are deliberately unspent** — a later phase
-needs them for overload alerts, and a palette that already shouts has nothing
-left to shout with. The comms-failure banner is therefore inverted
+exists to produce. **Red and amber are deliberately unspent**: a palette that
+already shouts has nothing left to shout with when something is wrong. The comms-failure banner is therefore inverted
 black-on-white, which is just as impossible to miss.
 
 ---

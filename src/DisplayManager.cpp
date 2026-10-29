@@ -16,9 +16,9 @@ constexpr int16_t TITLE_H = 24;
 constexpr int16_t FOOT_Y  = 214;
 
 // White on near-black is the normal state. Cyan marks the one number this whole
-// project exists to produce. Red and amber are deliberately left unspent — a
-// later phase needs them for overload alerts, and a palette that already shouts
-// has nothing left to shout with.
+// project exists to produce. Red and amber are deliberately left unspent: a
+// palette that already shouts has nothing left to shout with when something is
+// wrong.
 constexpr uint16_t COL_BG    = TFT_BLACK;
 constexpr uint16_t COL_BAR   = 0x18E3;  // title bar, dark slate
 constexpr uint16_t COL_TEXT  = TFT_WHITE;
@@ -618,8 +618,8 @@ void DisplayManager::drawBanner(bool show) {
         tft_.fillRect(0, FOOT_Y, SCR_W, SCR_H - FOOT_Y, COL_BG);
         return;
     }
-    // Inverted rather than red: red belongs to the overload alerts a later phase
-    // needs, and black-on-white is just as impossible to miss.
+    // Inverted rather than red: red stays unspent (see the palette above), and
+    // black-on-white is just as impossible to miss.
     tft_.fillRect(0, FOOT_Y, SCR_W, SCR_H - FOOT_Y, TFT_WHITE);
     tft_.setTextDatum(MC_DATUM);
     tft_.setTextColor(TFT_BLACK, TFT_WHITE);
