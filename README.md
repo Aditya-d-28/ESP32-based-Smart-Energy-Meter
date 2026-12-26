@@ -1,26 +1,69 @@
-# ESP32 Smart Energy Meter — Phase 2
+# ESP32 based Smart Energy Meter
 
-Replicates a standard Indian household energy meter: measures, accumulates kWh,
-survives power cuts, and drives a 2.4" TFT with a rotary encoder. Phase 2 adds a
-BESCOM electricity bill, a UPI QR code to pay it, and a Wi-Fi dashboard.
+A low-cost single-phase energy meter for homes, built around an ESP32 and a
+PZEM-004T module. It measures and stores the energy used, works out the BESCOM
+electricity bill, shows a UPI QR code to pay it, and can be read on a phone.
+Final-year engineering project.
 
-**Phase 1 (unchanged):** measurement, our own kWh accumulator, NVS persistence,
-graphical UI, encoder navigation, CSV logging over Serial.
+![Block diagram](Report%20Figures/Fig%203.1%20Block%20diagram.png)
 
-**Phase 2:** billing against the BESCOM LT-1 domestic tariff (§12), a read-only
-web dashboard over the meter's own hotspot (§13), and a UPI payment QR on the
-TFT (§14). No new libraries: all three come from the Arduino core.
+## Features
 
-**Since Phase 2:** a Blynk cloud dashboard (§13) and a DS3231 real-time clock,
-so bill dates stay right without internet (§1). The meter is housed in an
-enclosure.
+- Live voltage, current, power, power factor and frequency on a 2.4" TFT
+- Its own kWh total, saved in flash every 60 s and restored after a power cut
+- Menu operated with a rotary encoder and a BACK button
+- Bill calculated from the BESCOM LT-1 domestic tariff, FY2026-27 (§12)
+- UPI QR code for the last bill, on the display and on the phone (§14)
+- Web dashboard on the meter's own Wi-Fi hotspot, no internet needed (§13)
+- Optional Blynk cloud dashboard for viewing from anywhere (§13)
+- DS3231 clock, so bill dates stay right without internet
+- Readings logged over serial as CSV (§8)
+- Bench mode: the full interface on USB power, with simulated readings (§2)
 
-**Future scope:** pairing the meter with relays or smart circuit breakers so
-loads can be switched off remotely.
+## Hardware
 
-> **Hardware validation of Phase 1 is still outstanding** (noise floor §9,
-> calibration §10, power-cut test §11). Phase 2 sits on top of that measurement
-> layer, so its bills are only as right as those checks prove it to be.
+| Part | Notes |
+|---|---|
+| ESP32 DevKit V1 (30-pin) | |
+| PZEM-004T V4.0, 100 A | with its ring-type current transformer |
+| 2.4" ILI9341 TFT | SPI, 320×240 |
+| KY-040 rotary encoder | plus a push button for BACK |
+| DS3231 mini RTC | |
+| 5 V USB adapter | powers the ESP32 |
+
+The full circuit is in [the circuit diagram](Report%20Figures/Fig%204.8%20Circuit%20diagram.png),
+and the pins are listed in §1.
+
+## Quick start
+
+1. Install [PlatformIO](https://platformio.org/).
+2. Copy `src/secrets.example.h` to `src/secrets.h` and fill it in. Git ignores
+   this file. Change the hotspot password from the example.
+3. Try the interface without mains: `pio run -e bench -t upload`
+4. Flash the real firmware: `pio run -e esp32doit-devkit-v1 -t upload`
+5. Join the meter's hotspot from a phone and open `http://192.168.4.1`.
+
+> **Mains voltage can kill.** Read §15 before wiring anything to the supply.
+
+## Test results
+
+Compared with a laboratory bench meter, three readings for each load:
+
+| Load | Error in power |
+|---|---|
+| Bulb, about 45 W | −0.67% to +0.22% |
+| Heater, about 750 W | −0.24% to −0.13% |
+
+In a one-hour test the meter recorded 0.745 kWh, the PZEM's own counter
+0.746 kWh and the bench meter 0.75 kWh. Only these two loads were tested, both
+with a power factor close to 1. A timed power-cut test has not been recorded.
+
+## Limitations and future scope
+
+This is a prototype, not a certified revenue meter. It is single-phase only, is
+less accurate at very light loads, and cannot confirm whether a UPI payment went
+through. In future it could be paired with relays or smart circuit breakers, so
+that loads can be switched off remotely.
 
 ---
 
@@ -47,7 +90,7 @@ loads can be switched off remotely.
 | LED / BL | **15** | PWM dimming, driven by `DisplayManager` |
 | SDO / MISO | *not connected* | Write-only bus — see §7 |
 
-### PZEM-004T v3.0 (UART2)
+### PZEM-004T V4.0 (UART2)
 
 | PZEM pin | ESP32 | Notes |
 |---|---|---|
@@ -56,8 +99,8 @@ loads can be switched off remotely.
 | 5 V | 5V / VIN | The TTL side needs 5 V, not 3.3 V |
 | GND | GND | |
 
-The CT clamp goes around **one** conductor (live *or* neutral, not both) of the
-load under test. The mains side of the PZEM is out of scope for this firmware —
+**One** conductor of the load (live *or* neutral, not both) passes through the CT
+ring. The mains side of the PZEM is out of scope for this firmware —
 this assumes your rig is already built and safe.
 
 ### EC11 rotary encoder + BACK button
@@ -374,7 +417,7 @@ treated as a fresh meter rather than displayed as nonsense.
 
 ## 6. PZEM TTL voltage — check this on YOUR module
 
-**Do not assume this is fine.** PZEM-004T v3.0 boards ship with differing TTL
+**Do not assume this is fine.** PZEM-004T boards ship with differing TTL
 levels, and a 5 V output into an ESP32 GPIO is out of spec.
 
 **Before connecting PZEM TX to GPIO 16:**
@@ -433,12 +476,12 @@ sheet. Billing and network status are on the dashboard (§13), not in the CSV.
 
 ## 9. Noise floor procedure — do this before trusting any long run
 
-A 100 A split-core CT reports tens of milliamps with nothing connected. Left
+A 100 A CT reports tens of milliamps with nothing connected. Left
 alone, that integrates into phantom kWh overnight and ruins a 30-minute
 no-load test. `POWER_CUTOFF_W` in `config.h` defaults to a deliberately
 conservative **5.0 W**. Measure your own and tune it:
 
-1. Flash the real firmware. Energise the rig with the CT clamped in place and
+1. Flash the real firmware. Energise the rig with the CT in place and
    **no load switched on**.
 2. Capture the serial CSV for **at least 10 minutes**.
 3. In your spreadsheet, take the **maximum** of the `power` column — not the
@@ -458,7 +501,7 @@ overnight, and it is the same trade-off real meters make (they specify a
 
 ### First, a warning about the CT range
 
-A 100 A clamp measuring a 100 W bulb at 230 V is measuring **0.43 A — about
+A 100 A CT measuring a 100 W bulb at 230 V is measuring **0.43 A — about
 0.4% of its range**. Current transformers are least accurate at the bottom of
 their range, and this is the very bottom. Expect meaningfully worse than the
 module's headline accuracy there.
@@ -733,5 +776,5 @@ the PIN screen rather than paying**.
 
 Mains wiring is out of scope for this firmware and this README assumes your rig
 is already built and safe. Do not work on the mains side with the circuit
-energised, do not rely on the CT clamp's insulation as your only barrier, and do
+energised, do not rely on the CT's insulation as your only barrier, and do
 the entire bench-mode verification on USB power before the rig is ever plugged in.
