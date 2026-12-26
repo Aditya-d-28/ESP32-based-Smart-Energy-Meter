@@ -1,0 +1,697 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="468pt" height="547.2pt" viewBox="0 0 468 547.2" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-26T14:54:31.021850</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.9, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 547.2 
+L 468 547.2 
+L 468 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 3.6 138.24 
+L 464.4 138.24 
+L 464.4 4.32 
+L 3.6 4.32 
+z
+" clip-path="url(#p1d75689290)" style="fill: #fdf1f0"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 3.6 543.6 
+L 464.4 543.6 
+L 464.4 138.24 
+L 3.6 138.24 
+z
+" clip-path="url(#p1d75689290)" style="fill: #f3f8f3"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 3.6 138.24 
+L 464.4 138.24 
+" clip-path="url(#p1d75689290)" style="fill: none; stroke-dasharray: 6,4; stroke-dashoffset: 0; stroke: #888888"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 79.92 43.2 
+L 385.92 43.2 
+" clip-path="url(#p1d75689290)" style="fill: none; stroke: #c0392b; stroke-width: 1.7; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 79.92 67.68 
+L 385.92 67.68 
+" clip-path="url(#p1d75689290)" style="fill: none; stroke: #222222; stroke-width: 1.7; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_4">
+    <path d="M 104.4 43.2 
+L 104.4 115.92 
+" clip-path="url(#p1d75689290)" style="fill: none; stroke: #c0392b; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_5">
+    <path d="M 122.4 67.68 
+L 122.4 115.92 
+" clip-path="url(#p1d75689290)" style="fill: none; stroke: #222222; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_6">
+    <path d="M 172.8 43.2 
+L 172.8 115.92 
+" clip-path="url(#p1d75689290)" style="fill: none; stroke: #c0392b; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_7">
+    <path d="M 198 67.68 
+L 198 115.92 
+" clip-path="url(#p1d75689290)" style="fill: none; stroke: #222222; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_8">
+    <path d="M 316.08 59.04 
+L 316.08 115.92 
+" clip-path="url(#p1d75689290)" style="fill: none; stroke: #c46a00; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_9">
+    <path d="M 324.72 59.04 
+L 324.72 115.92 
+" clip-path="url(#p1d75689290)" style="fill: none; stroke: #c46a00; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_10">
+    <path d="M 180 160.56 
+L 180 244.8 
+" clip-path="url(#p1d75689290)" style="fill: none; stroke: #c0392b; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_11">
+    <path d="M 216 160.56 
+L 216 244.8 
+" clip-path="url(#p1d75689290)" style="fill: none; stroke: #222222; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_12">
+    <path d="M 255.6 160.56 
+L 255.6 244.8 
+" clip-path="url(#p1d75689290)" style="fill: none; stroke: #1f4e8c; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_13">
+    <path d="M 298.8 160.56 
+L 298.8 244.8 
+" clip-path="url(#p1d75689290)" style="fill: none; stroke: #1f4e8c; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_14">
+    <path d="M 75.6 160.56 
+L 75.6 266.4 
+L 158.4 266.4 
+" clip-path="url(#p1d75689290)" style="fill: none; stroke: #c0392b; stroke-width: 2.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_15">
+    <path d="M 140.4 224.64 
+L 216 224.64 
+" clip-path="url(#p1d75689290)" style="fill: none; stroke: #222222; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_16">
+    <path d="M 91.44 300.96 
+L 158.4 300.96 
+" clip-path="url(#p1d75689290)" style="fill: none; stroke: #6a4fa3; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_17">
+    <path d="M 91.44 322.56 
+L 158.4 322.56 
+" clip-path="url(#p1d75689290)" style="fill: none; stroke: #6a4fa3; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_18">
+    <path d="M 91.44 344.16 
+L 158.4 344.16 
+" clip-path="url(#p1d75689290)" style="fill: none; stroke: #6a4fa3; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_19">
+    <path d="M 91.44 419.04 
+L 158.4 419.04 
+" clip-path="url(#p1d75689290)" style="fill: none; stroke: #6a4fa3; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_20">
+    <path d="M 91.44 365.76 
+L 140.4 365.76 
+" clip-path="url(#p1d75689290)" style="fill: none; stroke: #222222; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_21">
+    <path d="M 91.44 444.96 
+L 140.4 444.96 
+" clip-path="url(#p1d75689290)" style="fill: none; stroke: #222222; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_22">
+    <path d="M 140.4 444.96 
+L 140.4 224.64 
+" clip-path="url(#p1d75689290)" style="fill: none; stroke: #222222; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_23">
+    <path d="M 324 282.24 
+L 385.2 282.24 
+" clip-path="url(#p1d75689290)" style="fill: none; stroke: #c0392b; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_24">
+    <path d="M 324 300.24 
+L 385.2 300.24 
+" clip-path="url(#p1d75689290)" style="fill: none; stroke: #222222; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_25">
+    <path d="M 324 318.24 
+L 385.2 318.24 
+" clip-path="url(#p1d75689290)" style="fill: none; stroke: #1f4e8c; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_26">
+    <path d="M 324 336.24 
+L 385.2 336.24 
+" clip-path="url(#p1d75689290)" style="fill: none; stroke: #1f4e8c; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_27">
+    <path d="M 324 354.24 
+L 385.2 354.24 
+" clip-path="url(#p1d75689290)" style="fill: none; stroke: #1f4e8c; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_28">
+    <path d="M 324 372.24 
+L 385.2 372.24 
+" clip-path="url(#p1d75689290)" style="fill: none; stroke: #1f4e8c; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_29">
+    <path d="M 324 390.24 
+L 385.2 390.24 
+" clip-path="url(#p1d75689290)" style="fill: none; stroke: #1f4e8c; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_30">
+    <path d="M 324 408.24 
+L 385.2 408.24 
+" clip-path="url(#p1d75689290)" style="fill: none; stroke: #1f4e8c; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_31">
+    <path d="M 324 462.24 
+L 385.2 462.24 
+" clip-path="url(#p1d75689290)" style="fill: none; stroke: #c46a00; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_32">
+    <path d="M 324 479.52 
+L 385.2 479.52 
+" clip-path="url(#p1d75689290)" style="fill: none; stroke: #c46a00; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_33">
+    <path d="M 345.6 282.24 
+L 345.6 444.96 
+L 385.2 444.96 
+" clip-path="url(#p1d75689290)" style="fill: none; stroke: #c0392b; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_34">
+    <path d="M 363.6 300.24 
+L 363.6 514.08 
+L 385.2 514.08 
+" clip-path="url(#p1d75689290)" style="fill: none; stroke: #222222; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 13.68 81.36 
+L 75.6 81.36 
+Q 79.92 81.36 79.92 77.04 
+L 79.92 33.84 
+Q 79.92 29.52 75.6 29.52 
+L 13.68 29.52 
+Q 9.36 29.52 9.36 33.84 
+L 9.36 77.04 
+Q 9.36 81.36 13.68 81.36 
+z
+" clip-path="url(#p1d75689290)" style="fill: #f9dedc; stroke: #1a1a1a; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 390.24 81.36 
+L 452.16 81.36 
+Q 456.48 81.36 456.48 77.04 
+L 456.48 33.84 
+Q 456.48 29.52 452.16 29.52 
+L 390.24 29.52 
+Q 385.92 29.52 385.92 33.84 
+L 385.92 77.04 
+Q 385.92 81.36 390.24 81.36 
+z
+" clip-path="url(#p1d75689290)" style="fill: #f9dedc; stroke: #1a1a1a; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 25.92 160.56 
+L 125.28 160.56 
+Q 129.6 160.56 129.6 156.24 
+L 129.6 120.24 
+Q 129.6 115.92 125.28 115.92 
+L 25.92 115.92 
+Q 21.6 115.92 21.6 120.24 
+L 21.6 156.24 
+Q 21.6 160.56 25.92 160.56 
+z
+" clip-path="url(#p1d75689290)" style="fill: #fbf1d0; stroke: #1a1a1a; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 155.52 160.56 
+L 326.88 160.56 
+Q 331.2 160.56 331.2 156.24 
+L 331.2 120.24 
+Q 331.2 115.92 326.88 115.92 
+L 155.52 115.92 
+Q 151.2 115.92 151.2 120.24 
+L 151.2 156.24 
+Q 151.2 160.56 155.52 160.56 
+z
+" clip-path="url(#p1d75689290)" style="fill: #dce8f5; stroke: #1a1a1a; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 162.72 522 
+L 319.68 522 
+Q 324 522 324 517.68 
+L 324 249.12 
+Q 324 244.8 319.68 244.8 
+L 162.72 244.8 
+Q 158.4 244.8 158.4 249.12 
+L 158.4 517.68 
+Q 158.4 522 162.72 522 
+z
+" clip-path="url(#p1d75689290)" style="fill: #dff0e0; stroke: #1a1a1a; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 16.56 378 
+L 87.12 378 
+Q 91.44 378 91.44 373.68 
+L 91.44 288.72 
+Q 91.44 284.4 87.12 284.4 
+L 16.56 284.4 
+Q 12.24 284.4 12.24 288.72 
+L 12.24 373.68 
+Q 12.24 378 16.56 378 
+z
+" clip-path="url(#p1d75689290)" style="fill: #e8e0f2; stroke: #1a1a1a; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 16.56 460.8 
+L 87.12 460.8 
+Q 91.44 460.8 91.44 456.48 
+L 91.44 407.52 
+Q 91.44 403.2 87.12 403.2 
+L 16.56 403.2 
+Q 12.24 403.2 12.24 407.52 
+L 12.24 456.48 
+Q 12.24 460.8 16.56 460.8 
+z
+" clip-path="url(#p1d75689290)" style="fill: #e8e0f2; stroke: #1a1a1a; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 389.52 419.04 
+L 452.88 419.04 
+Q 457.2 419.04 457.2 414.72 
+L 457.2 275.76 
+Q 457.2 271.44 452.88 271.44 
+L 389.52 271.44 
+Q 385.2 271.44 385.2 275.76 
+L 385.2 414.72 
+Q 385.2 419.04 389.52 419.04 
+z
+" clip-path="url(#p1d75689290)" style="fill: #e8e0f2; stroke: #1a1a1a; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 389.52 525.6 
+L 452.88 525.6 
+Q 457.2 525.6 457.2 521.28 
+L 457.2 436.32 
+Q 457.2 432 452.88 432 
+L 389.52 432 
+Q 385.2 432 385.2 436.32 
+L 385.2 521.28 
+Q 385.2 525.6 389.52 525.6 
+z
+" clip-path="url(#p1d75689290)" style="fill: #fbf1d0; stroke: #1a1a1a; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 320.4 59.76 
+C 322.309462 59.76 324.140975 58.015134 325.491169 54.909688 
+C 326.841363 51.804243 327.6 47.591763 327.6 43.2 
+C 327.6 38.808237 326.841363 34.595757 325.491169 31.490312 
+C 324.140975 28.384866 322.309462 26.64 320.4 26.64 
+C 318.490538 26.64 316.659025 28.384866 315.308831 31.490312 
+C 313.958637 34.595757 313.2 38.808237 313.2 43.2 
+C 313.2 47.591763 313.958637 51.804243 315.308831 54.909688 
+C 316.659025 58.015134 318.490538 59.76 320.4 59.76 
+L 320.4 59.76 
+z
+" clip-path="url(#p1d75689290)" style="fill: none; stroke: #c46a00; stroke-width: 2.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 104.4 45.72 
+C 105.068312 45.72 105.709341 45.454477 106.181909 44.981909 
+C 106.654477 44.509341 106.92 43.868312 106.92 43.2 
+C 106.92 42.531688 106.654477 41.890659 106.181909 41.418091 
+C 105.709341 40.945523 105.068312 40.68 104.4 40.68 
+C 103.731688 40.68 103.090659 40.945523 102.618091 41.418091 
+C 102.145523 41.890659 101.88 42.531688 101.88 43.2 
+C 101.88 43.868312 102.145523 44.509341 102.618091 44.981909 
+C 103.090659 45.454477 103.731688 45.72 104.4 45.72 
+z
+" clip-path="url(#p1d75689290)" style="fill: #c0392b"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 122.4 70.2 
+C 123.068312 70.2 123.709341 69.934477 124.181909 69.461909 
+C 124.654477 68.989341 124.92 68.348312 124.92 67.68 
+C 124.92 67.011688 124.654477 66.370659 124.181909 65.898091 
+C 123.709341 65.425523 123.068312 65.16 122.4 65.16 
+C 121.731688 65.16 121.090659 65.425523 120.618091 65.898091 
+C 120.145523 66.370659 119.88 67.011688 119.88 67.68 
+C 119.88 68.348312 120.145523 68.989341 120.618091 69.461909 
+C 121.090659 69.934477 121.731688 70.2 122.4 70.2 
+z
+" clip-path="url(#p1d75689290)" style="fill: #222222"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 172.8 45.72 
+C 173.468312 45.72 174.109341 45.454477 174.581909 44.981909 
+C 175.054477 44.509341 175.32 43.868312 175.32 43.2 
+C 175.32 42.531688 175.054477 41.890659 174.581909 41.418091 
+C 174.109341 40.945523 173.468312 40.68 172.8 40.68 
+C 172.131688 40.68 171.490659 40.945523 171.018091 41.418091 
+C 170.545523 41.890659 170.28 42.531688 170.28 43.2 
+C 170.28 43.868312 170.545523 44.509341 171.018091 44.981909 
+C 171.490659 45.454477 172.131688 45.72 172.8 45.72 
+z
+" clip-path="url(#p1d75689290)" style="fill: #c0392b"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 198 70.2 
+C 198.668312 70.2 199.309341 69.934477 199.781909 69.461909 
+C 200.254477 68.989341 200.52 68.348312 200.52 67.68 
+C 200.52 67.011688 200.254477 66.370659 199.781909 65.898091 
+C 199.309341 65.425523 198.668312 65.16 198 65.16 
+C 197.331688 65.16 196.690659 65.425523 196.218091 65.898091 
+C 195.745523 66.370659 195.48 67.011688 195.48 67.68 
+C 195.48 68.348312 195.745523 68.989341 196.218091 69.461909 
+C 196.690659 69.934477 197.331688 70.2 198 70.2 
+z
+" clip-path="url(#p1d75689290)" style="fill: #222222"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 216 227.16 
+C 216.668312 227.16 217.309341 226.894477 217.781909 226.421909 
+C 218.254477 225.949341 218.52 225.308312 218.52 224.64 
+C 218.52 223.971688 218.254477 223.330659 217.781909 222.858091 
+C 217.309341 222.385523 216.668312 222.12 216 222.12 
+C 215.331688 222.12 214.690659 222.385523 214.218091 222.858091 
+C 213.745523 223.330659 213.48 223.971688 213.48 224.64 
+C 213.48 225.308312 213.745523 225.949341 214.218091 226.421909 
+C 214.690659 226.894477 215.331688 227.16 216 227.16 
+z
+" clip-path="url(#p1d75689290)" style="fill: #222222"/>
+   </g>
+   <g id="patch_19">
+    <path d="M 140.4 368.28 
+C 141.068312 368.28 141.709341 368.014477 142.181909 367.541909 
+C 142.654477 367.069341 142.92 366.428312 142.92 365.76 
+C 142.92 365.091688 142.654477 364.450659 142.181909 363.978091 
+C 141.709341 363.505523 141.068312 363.24 140.4 363.24 
+C 139.731688 363.24 139.090659 363.505523 138.618091 363.978091 
+C 138.145523 364.450659 137.88 365.091688 137.88 365.76 
+C 137.88 366.428312 138.145523 367.069341 138.618091 367.541909 
+C 139.090659 368.014477 139.731688 368.28 140.4 368.28 
+z
+" clip-path="url(#p1d75689290)" style="fill: #222222"/>
+   </g>
+   <g id="patch_20">
+    <path d="M 345.6 284.76 
+C 346.268312 284.76 346.909341 284.494477 347.381909 284.021909 
+C 347.854477 283.549341 348.12 282.908312 348.12 282.24 
+C 348.12 281.571688 347.854477 280.930659 347.381909 280.458091 
+C 346.909341 279.985523 346.268312 279.72 345.6 279.72 
+C 344.931688 279.72 344.290659 279.985523 343.818091 280.458091 
+C 343.345523 280.930659 343.08 281.571688 343.08 282.24 
+C 343.08 282.908312 343.345523 283.549341 343.818091 284.021909 
+C 344.290659 284.494477 344.931688 284.76 345.6 284.76 
+z
+" clip-path="url(#p1d75689290)" style="fill: #c0392b"/>
+   </g>
+   <g id="patch_21">
+    <path d="M 363.6 302.76 
+C 364.268312 302.76 364.909341 302.494477 365.381909 302.021909 
+C 365.854477 301.549341 366.12 300.908312 366.12 300.24 
+C 366.12 299.571688 365.854477 298.930659 365.381909 298.458091 
+C 364.909341 297.985523 364.268312 297.72 363.6 297.72 
+C 362.931688 297.72 362.290659 297.985523 361.818091 298.458091 
+C 361.345523 298.930659 361.08 299.571688 361.08 300.24 
+C 361.08 300.908312 361.345523 301.549341 361.818091 302.021909 
+C 362.290659 302.494477 362.931688 302.76 363.6 302.76 
+z
+" clip-path="url(#p1d75689290)" style="fill: #222222"/>
+   </g>
+   <g id="patch_22">
+    <path d="M 21.6 505.08 
+C 22.268312 505.08 22.909341 504.814477 23.381909 504.341909 
+C 23.854477 503.869341 24.12 503.228312 24.12 502.56 
+C 24.12 501.891688 23.854477 501.250659 23.381909 500.778091 
+C 22.909341 500.305523 22.268312 500.04 21.6 500.04 
+C 20.931688 500.04 20.290659 500.305523 19.818091 500.778091 
+C 19.345523 501.250659 19.08 501.891688 19.08 502.56 
+C 19.08 503.228312 19.345523 503.869341 19.818091 504.341909 
+C 20.290659 504.814477 20.931688 505.08 21.6 505.08 
+z
+" clip-path="url(#p1d75689290)" style="fill: #222222"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Times New Roman'; text-anchor: end; fill: #c0392b" x="459.36" y="15.210781" transform="rotate(-0 459.36 15.210781)">Mains side (230 V AC)</text>
+   </g>
+   <g id="text_2">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Times New Roman'; fill: #2e7d32" transform="translate(387.420938 159.418125)">Low-voltage side</text>
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Times New Roman'; fill: #2e7d32" transform="translate(378.39125 169.205469)">(5 V and 3.3 V DC)</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Times New Roman'; text-anchor: middle; fill: #1a1a1a" x="44.64" y="51.847031" transform="rotate(-0 44.64 51.847031)">Supply</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: middle; fill: #1a1a1a" x="44.64" y="63.622227" transform="rotate(-0 44.64 63.622227)">230 V AC</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Times New Roman'; text-anchor: middle; fill: #1a1a1a" x="421.2" y="57.681406" transform="rotate(-0 421.2 57.681406)">Load</text>
+   </g>
+   <g id="text_6">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Times New Roman'; text-anchor: start; fill: #c0392b" x="86.4" y="37.521406" transform="rotate(-0 86.4 37.521406)">L</text>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Times New Roman'; text-anchor: start; fill: #1a1a1a" x="86.4" y="78.561406" transform="rotate(-0 86.4 78.561406)">N</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: end; fill: #1a1a1a" x="309.6" y="27.47332" transform="rotate(-0 309.6 27.47332)">CT (ring type)</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: middle; fill: #1a1a1a" x="75.6" y="134.835586" transform="rotate(-0 75.6 134.835586)">5 V USB adapter</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 9px; font-family: 'Times New Roman'; text-anchor: middle; fill: #1a1a1a" x="75.6" y="146.007109" transform="rotate(-0 75.6 146.007109)">230 V AC to 5 V DC</text>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: middle; fill: #1a1a1a" x="241.2" y="134.764336" transform="rotate(-0 241.2 134.764336)">PZEM-004T V4.0</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 9px; font-family: 'Times New Roman'; text-anchor: middle; fill: #1a1a1a" x="241.2" y="146.007109" transform="rotate(-0 241.2 146.007109)">AC side above, TTL side below</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 9px; font-family: 'Times New Roman'; text-anchor: start; fill: #c0392b" x="108.72" y="108.002109" transform="rotate(-0 108.72 108.002109)">L</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 9px; font-family: 'Times New Roman'; text-anchor: start; fill: #222222" x="126.72" y="108.002109" transform="rotate(-0 126.72 108.002109)">N</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 9px; font-family: 'Times New Roman'; text-anchor: start; fill: #c0392b" x="177.12" y="108.002109" transform="rotate(-0 177.12 108.002109)">L</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 9px; font-family: 'Times New Roman'; text-anchor: start; fill: #222222" x="202.32" y="108.002109" transform="rotate(-0 202.32 108.002109)">N</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: start; fill: #1a1a1a" x="331.2" y="103.082227" transform="rotate(-0 331.2 103.082227)">CT leads</text>
+   </g>
+   <g id="text_18">
+    <text style="font-weight: 700; font-size: 12px; font-family: 'Times New Roman'; fill: #1a1a1a" transform="translate(224.196563 454.037156)">ESP32</text>
+    <text style="font-weight: 700; font-size: 12px; font-family: 'Times New Roman'; fill: #1a1a1a" transform="translate(214.14375 465.742219)">DevKit V1</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 10px; font-family: 'Times New Roman'; text-anchor: middle; fill: #1a1a1a" x="241.2" y="486.242344" transform="rotate(-0 241.2 486.242344)">(30-pin)</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: start; fill: #1a1a1a" x="183.6" y="172.202227" transform="rotate(-0 183.6 172.202227)">5V</text>
+   </g>
+   <g id="text_21">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: middle; fill: #1a1a1a" x="180" y="256.289336" transform="rotate(-0 180 256.289336)">VIN</text>
+   </g>
+   <g id="text_22">
+    <text style="font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: start; fill: #1a1a1a" x="219.6" y="172.202227" transform="rotate(-0 219.6 172.202227)">GND</text>
+   </g>
+   <g id="text_23">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: middle; fill: #1a1a1a" x="216" y="256.289336" transform="rotate(-0 216 256.289336)">GND</text>
+   </g>
+   <g id="text_24">
+    <text style="font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: start; fill: #1a1a1a" x="259.2" y="172.202227" transform="rotate(-0 259.2 172.202227)">TX</text>
+   </g>
+   <g id="text_25">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: middle; fill: #1a1a1a" x="255.6" y="256.289336" transform="rotate(-0 255.6 256.289336)">GPIO 16</text>
+   </g>
+   <g id="text_26">
+    <text style="font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: start; fill: #1a1a1a" x="302.4" y="172.202227" transform="rotate(-0 302.4 172.202227)">RX</text>
+   </g>
+   <g id="text_27">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: middle; fill: #1a1a1a" x="298.8" y="256.289336" transform="rotate(-0 298.8 256.289336)">GPIO 17</text>
+   </g>
+   <g id="text_28">
+    <text style="font-size: 9px; font-family: 'Times New Roman'; text-anchor: middle; fill: #1a1a1a" x="255.6" y="268.562109" transform="rotate(-0 255.6 268.562109)">(RX2)</text>
+   </g>
+   <g id="text_29">
+    <text style="font-size: 9px; font-family: 'Times New Roman'; text-anchor: middle; fill: #1a1a1a" x="298.8" y="268.562109" transform="rotate(-0 298.8 268.562109)">(TX2)</text>
+   </g>
+   <g id="text_30">
+    <text style="font-size: 9.5px; font-family: 'Times New Roman'; fill: #1a1a1a" transform="translate(29.663984 213.473148)">USB cable</text>
+    <text style="font-size: 9.5px; font-family: 'Times New Roman'; fill: #1a1a1a" transform="translate(50.414062 223.091305)">(5 V)</text>
+   </g>
+   <g id="text_31">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: start; fill: #1a1a1a" x="163.44" y="274.289336" transform="rotate(-0 163.44 274.289336)">USB</text>
+   </g>
+   <g id="text_32">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Times New Roman'; fill: #1a1a1a" transform="translate(23.391406 323.677812)">KY-040</text>
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Times New Roman'; fill: #1a1a1a" transform="translate(26.083594 333.432031)">rotary</text>
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Times New Roman'; fill: #1a1a1a" transform="translate(22.660937 343.205)">encoder</text>
+   </g>
+   <g id="text_33">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Times New Roman'; fill: #1a1a1a" transform="translate(21.553906 429.364297)">BACK</text>
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Times New Roman'; fill: #1a1a1a" transform="translate(21.828906 439.118516)">button</text>
+   </g>
+   <g id="text_34">
+    <text style="font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: end; fill: #1a1a1a" x="87.84" y="303.242227" transform="rotate(-0 87.84 303.242227)">CLK</text>
+   </g>
+   <g id="text_35">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: start; fill: #1a1a1a" x="163.44" y="303.089336" transform="rotate(-0 163.44 303.089336)">GPIO 32</text>
+   </g>
+   <g id="text_36">
+    <text style="font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: end; fill: #1a1a1a" x="87.84" y="324.842227" transform="rotate(-0 87.84 324.842227)">DT</text>
+   </g>
+   <g id="text_37">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: start; fill: #1a1a1a" x="163.44" y="324.689336" transform="rotate(-0 163.44 324.689336)">GPIO 33</text>
+   </g>
+   <g id="text_38">
+    <text style="font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: end; fill: #1a1a1a" x="87.84" y="346.442227" transform="rotate(-0 87.84 346.442227)">SW</text>
+   </g>
+   <g id="text_39">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: start; fill: #1a1a1a" x="163.44" y="346.289336" transform="rotate(-0 163.44 346.289336)">GPIO 25</text>
+   </g>
+   <g id="text_40">
+    <text style="font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: end; fill: #1a1a1a" x="87.84" y="421.322227" transform="rotate(-0 87.84 421.322227)">1</text>
+   </g>
+   <g id="text_41">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: start; fill: #1a1a1a" x="163.44" y="421.169336" transform="rotate(-0 163.44 421.169336)">GPIO 26</text>
+   </g>
+   <g id="text_42">
+    <text style="font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: end; fill: #1a1a1a" x="87.84" y="368.042227" transform="rotate(-0 87.84 368.042227)">GND</text>
+   </g>
+   <g id="text_43">
+    <text style="font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: end; fill: #1a1a1a" x="87.84" y="447.242227" transform="rotate(-0 87.84 447.242227)">2</text>
+   </g>
+   <g id="text_44">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Times New Roman'; fill: #1a1a1a" transform="translate(436.465078 380.386875) rotate(-90)">2.4 inch ILI9341</text>
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Times New Roman'; fill: #1a1a1a" transform="translate(446.398984 371.411875) rotate(-90)">TFT display</text>
+   </g>
+   <g id="text_45">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Times New Roman'; fill: #1a1a1a" transform="translate(439.444297 495.191406) rotate(-90)">DS3231</text>
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Times New Roman'; fill: #1a1a1a" transform="translate(449.198516 489.182031) rotate(-90)">RTC</text>
+   </g>
+   <g id="text_46">
+    <text style="font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: start; fill: #1a1a1a" x="388.8" y="284.522227" transform="rotate(-0 388.8 284.522227)">VCC</text>
+   </g>
+   <g id="text_47">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: end; fill: #1a1a1a" x="318.96" y="284.369336" transform="rotate(-0 318.96 284.369336)">3V3</text>
+   </g>
+   <g id="text_48">
+    <text style="font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: start; fill: #1a1a1a" x="388.8" y="302.522227" transform="rotate(-0 388.8 302.522227)">GND</text>
+   </g>
+   <g id="text_49">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: end; fill: #1a1a1a" x="318.96" y="302.369336" transform="rotate(-0 318.96 302.369336)">GND</text>
+   </g>
+   <g id="text_50">
+    <text style="font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: start; fill: #1a1a1a" x="388.8" y="320.522227" transform="rotate(-0 388.8 320.522227)">CS</text>
+   </g>
+   <g id="text_51">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: end; fill: #1a1a1a" x="318.96" y="320.369336" transform="rotate(-0 318.96 320.369336)">GPIO 5</text>
+   </g>
+   <g id="text_52">
+    <text style="font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: start; fill: #1a1a1a" x="388.8" y="338.522227" transform="rotate(-0 388.8 338.522227)">RESET</text>
+   </g>
+   <g id="text_53">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: end; fill: #1a1a1a" x="318.96" y="338.369336" transform="rotate(-0 318.96 338.369336)">GPIO 4</text>
+   </g>
+   <g id="text_54">
+    <text style="font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: start; fill: #1a1a1a" x="388.8" y="356.522227" transform="rotate(-0 388.8 356.522227)">DC</text>
+   </g>
+   <g id="text_55">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: end; fill: #1a1a1a" x="318.96" y="356.369336" transform="rotate(-0 318.96 356.369336)">GPIO 2</text>
+   </g>
+   <g id="text_56">
+    <text style="font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: start; fill: #1a1a1a" x="388.8" y="374.522227" transform="rotate(-0 388.8 374.522227)">SDI</text>
+   </g>
+   <g id="text_57">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: end; fill: #1a1a1a" x="318.96" y="374.369336" transform="rotate(-0 318.96 374.369336)">GPIO 23</text>
+   </g>
+   <g id="text_58">
+    <text style="font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: start; fill: #1a1a1a" x="388.8" y="392.522227" transform="rotate(-0 388.8 392.522227)">SCK</text>
+   </g>
+   <g id="text_59">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: end; fill: #1a1a1a" x="318.96" y="392.369336" transform="rotate(-0 318.96 392.369336)">GPIO 18</text>
+   </g>
+   <g id="text_60">
+    <text style="font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: start; fill: #1a1a1a" x="388.8" y="410.522227" transform="rotate(-0 388.8 410.522227)">LED</text>
+   </g>
+   <g id="text_61">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: end; fill: #1a1a1a" x="318.96" y="410.369336" transform="rotate(-0 318.96 410.369336)">GPIO 15</text>
+   </g>
+   <g id="text_62">
+    <text style="font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: start; fill: #1a1a1a" x="388.8" y="464.522227" transform="rotate(-0 388.8 464.522227)">D</text>
+   </g>
+   <g id="text_63">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: end; fill: #1a1a1a" x="318.96" y="464.369336" transform="rotate(-0 318.96 464.369336)">GPIO 21</text>
+   </g>
+   <g id="text_64">
+    <text style="font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: start; fill: #1a1a1a" x="388.8" y="481.802227" transform="rotate(-0 388.8 481.802227)">C</text>
+   </g>
+   <g id="text_65">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: end; fill: #1a1a1a" x="318.96" y="481.649336" transform="rotate(-0 318.96 481.649336)">GPIO 22</text>
+   </g>
+   <g id="text_66">
+    <text style="font-size: 10px; font-family: 'Times New Roman'; text-anchor: start; fill: #1a1a1a" x="388.8" y="447.362344" transform="rotate(-0 388.8 447.362344)">+</text>
+   </g>
+   <g id="text_67">
+    <text style="font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: start; fill: #1a1a1a" x="388.8" y="516.362227" transform="rotate(-0 388.8 516.362227)">GND</text>
+   </g>
+   <g id="text_68">
+    <text style="font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: start; fill: #777777" x="388.8" y="499.082227" transform="rotate(-0 388.8 499.082227)">NC</text>
+   </g>
+   <g id="text_69">
+    <text style="font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: start; fill: #1a1a1a" x="30.24" y="504.835547" transform="rotate(-0 30.24 504.835547)">dot = wires joined</text>
+   </g>
+   <g id="text_70">
+    <text style="font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: start; fill: #1a1a1a" x="17.28" y="522.11332" transform="rotate(-0 17.28 522.11332)">crossing without a dot =</text>
+   </g>
+   <g id="text_71">
+    <text style="font-size: 9.5px; font-family: 'Times New Roman'; text-anchor: start; fill: #1a1a1a" x="17.28" y="535.075547" transform="rotate(-0 17.28 535.075547)">not joined</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p1d75689290">
+   <rect x="0" y="0" width="468" height="547.2"/>
+  </clipPath>
+ </defs>
+</svg>

@@ -10,3 +10,7 @@ src/secrets.h
 # Generated / per-machine
 graphify-out/
 .claude/settings.local.json
+
+# Reports and test sheets hold personal details; kept on this computer only
+*.docx
+~$*
