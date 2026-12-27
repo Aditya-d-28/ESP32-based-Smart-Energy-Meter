@@ -40,35 +40,54 @@ private:
     void applyBacklight(uint8_t level);
     void serviceBacklight(uint32_t now_ms);
 
+    // Everything that is fixed while a page is up: header, cards, labels.
     void drawChrome(MenuSystem &menu, const UiState &st);
     void drawValues(uint32_t now_ms, MenuSystem &menu, const UiState &st);
-    void drawTitle(const char *text);
+    void drawHeader(const UiState &st);
+    void drawFooter(uint32_t now_ms, MenuSystem &menu, const UiState &st);
+    void drawListRow(MenuSystem &menu, uint8_t i);
     void drawList(MenuSystem &menu);
-    void drawRowLabels(const char *const *labels, uint8_t count, int16_t firstY,
-                       int16_t pitch);
-    void drawBanner(bool show);
+    void drawRows(const char *const *labels, uint8_t count);
+    void drawGauge(float watts);
     void drawPay(const UiState &st);
 
-    // Geometry for the next field() calls. Set per page section.
-    void setFieldSize(int16_t w, int16_t h) { fieldW_ = w; fieldH_ = h; }
+    void card(int16_t x, int16_t y, int16_t w, int16_t h);
+    // Fixed text, straight to the panel. Datum is one of TFT_eSPI's *_DATUM.
+    void label(int16_t x, int16_t y, const char *txt, const uint8_t *font,
+               uint16_t colour, uint16_t bg, uint8_t datum);
 
-    // Resize the scratch sprite. Only ever called from field() after a value has
-    // actually changed, so a page sitting still costs nothing.
-    void useSprite(int16_t w, int16_t h);
-    void field(uint8_t slot, int16_t x, int16_t y, const char *txt,
-               uint8_t font, uint16_t colour, bool rightAlign = true);
-    void invalidateFields();
+    // Text that changes. x, y, w, h is the box it owns; the text is centred
+    // vertically in it and aligned across it by `datum` (ML, MC or MR).
+    void field(uint8_t slot, int16_t x, int16_t y, int16_t w, int16_t h,
+               const char *txt, const uint8_t *font, uint16_t colour, uint16_t bg,
+               uint8_t datum);
+    // The value on the right of row `i` of a drawRows() page.
+    void rowValue(uint8_t i, const char *txt, uint16_t colour);
+    void invalidate();
+
+    // Resize the scratch sprite. Only ever called after a value has actually
+    // changed, so a page sitting still costs nothing.
+    bool useSprite(int16_t w, int16_t h);
 
     TFT_eSPI    tft_;
     TFT_eSprite spr_{&tft_};
     Preferences prefs_;
 
-    static constexpr uint8_t MAX_FIELDS = 8;
-    static constexpr uint8_t FIELD_LEN  = 24;
-    char cache_[MAX_FIELDS][FIELD_LEN] = {};
+    static constexpr uint8_t MAX_FIELDS = 10;
+    static constexpr uint8_t FIELD_LEN  = 40;
+    char     cache_[MAX_FIELDS][FIELD_LEN] = {};
+    uint16_t cacheColour_[MAX_FIELDS]      = {};
 
-    int16_t  sprW_   = 0, sprH_   = 0;   // current sprite geometry
-    int16_t  fieldW_ = 200, fieldH_ = 30; // geometry the next field() will use
+    int16_t sprW_ = 0, sprH_ = 0;   // current sprite geometry
+
+    // The font each target has loaded. Loading parses the glyph table, so it is
+    // skipped when the font has not changed.
+    const uint8_t *tftFont_ = nullptr;
+    const uint8_t *sprFont_ = nullptr;
+
+    int16_t  gaugeDeg_    = -1;     // sweep on screen now, -1 = not drawn yet
+    uint16_t gaugeColour_ = 0;
+    uint8_t  lastCursor_  = 0;
 
     const MenuNode *lastNode_     = nullptr;
     uint8_t         lastHomePage_ = 0;
@@ -77,7 +96,6 @@ private:
     bool     dimmed_     = false;
     bool     ok_         = false;
     bool     splashUp_   = true;
-    bool     bannerUp_   = false;
     uint32_t lastInputMs_   = 0;
     uint32_t lastRefreshMs_ = 0;
 };

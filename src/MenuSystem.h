@@ -46,6 +46,7 @@ struct MenuNode {
     // What holding SELECT for LONG_PRESS_MS does here. Destructive actions
     // live behind a long press so a stray click can never trigger one.
     MenuAction  onLongPress;
+    const char *icon;        // from Icons.h, drawn beside the label in a list
 };
 
 class MenuSystem {

@@ -1,5 +1,6 @@
 #include "MenuSystem.h"
 #include "EnergyStore.h"  // elapsedMs()
+#include "Icons.h"
 
 // =============================================================================
 //  The tree. This table IS the menu — see the header for why.
@@ -7,22 +8,22 @@
 //   A list shows at most 5 rows (DisplayManager::drawList), so a sixth item
 //   goes into a sub-list rather than off the bottom of the screen.
 //
-//   idx  label             screen          parent firstChild count  long press
+//   idx  label             screen          parent firstChild count  long press, icon
 // =============================================================================
 static const MenuNode MENU_NODES[] = {
-    /*  0 */ {"Home",          ScreenId::HOME,          -1,  1, 1, MenuAction::NONE},
-    /*  1 */ {"Menu",          ScreenId::MENU,           0,  2, 5, MenuAction::NONE},
-    /*  2 */ {"Live Readings", ScreenId::HOME,           1, -1, 0, MenuAction::NONE},
-    /*  3 */ {"Energy",        ScreenId::ENERGY,         1, -1, 0, MenuAction::NONE},
-    /*  4 */ {"Billing",       ScreenId::MENU,           1,  7, 2, MenuAction::NONE},
-    /*  5 */ {"Statistics",    ScreenId::STATS,          1, -1, 0, MenuAction::NONE},
-    /*  6 */ {"Settings",      ScreenId::SETTINGS,       1,  9, 4, MenuAction::NONE},
-    /*  7 */ {"Current Bill",  ScreenId::BILL,           4, -1, 0, MenuAction::CLOSE_CYCLE},
-    /*  8 */ {"Pay Last Bill", ScreenId::PAY,            4, -1, 0, MenuAction::NONE},
-    /*  9 */ {"Reset Session", ScreenId::RESET_SESSION,  6, -1, 0, MenuAction::RESET_SESSION},
-    /* 10 */ {"Backlight",     ScreenId::BRIGHTNESS,     6, -1, 0, MenuAction::NONE},
-    /* 11 */ {"Network",       ScreenId::NETWORK,        6, -1, 0, MenuAction::NONE},
-    /* 12 */ {"About",         ScreenId::ABOUT,          6, -1, 0, MenuAction::NONE},
+    /*  0 */ {"Home",          ScreenId::HOME,          -1,  1, 1, MenuAction::NONE, ICON_METER},
+    /*  1 */ {"Menu",          ScreenId::MENU,           0,  2, 5, MenuAction::NONE, ICON_SETTINGS},
+    /*  2 */ {"Live Readings", ScreenId::HOME,           1, -1, 0, MenuAction::NONE, ICON_BOLT},
+    /*  3 */ {"Energy",        ScreenId::ENERGY,         1, -1, 0, MenuAction::NONE, ICON_METER},
+    /*  4 */ {"Billing",       ScreenId::MENU,           1,  7, 2, MenuAction::NONE, ICON_BILL},
+    /*  5 */ {"Statistics",    ScreenId::STATS,          1, -1, 0, MenuAction::NONE, ICON_CHART},
+    /*  6 */ {"Settings",      ScreenId::SETTINGS,       1,  9, 4, MenuAction::NONE, ICON_SETTINGS},
+    /*  7 */ {"Current Bill",  ScreenId::BILL,           4, -1, 0, MenuAction::CLOSE_CYCLE, ICON_BILL},
+    /*  8 */ {"Pay Last Bill", ScreenId::PAY,            4, -1, 0, MenuAction::NONE, ICON_QR},
+    /*  9 */ {"Reset Session", ScreenId::RESET_SESSION,  6, -1, 0, MenuAction::RESET_SESSION, ICON_RESET},
+    /* 10 */ {"Backlight",     ScreenId::BRIGHTNESS,     6, -1, 0, MenuAction::NONE, ICON_BRIGHTNESS},
+    /* 11 */ {"Network",       ScreenId::NETWORK,        6, -1, 0, MenuAction::NONE, ICON_WIFI},
+    /* 12 */ {"About",         ScreenId::ABOUT,          6, -1, 0, MenuAction::NONE, ICON_INFO},
 };
 
 static constexpr int8_t NODE_HOME = 0;

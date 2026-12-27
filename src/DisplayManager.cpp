@@ -1,5 +1,7 @@
 #include "DisplayManager.h"
 #include "EnergyStore.h"  // elapsedMs()
+#include "Icons.h"
+#include "fonts.h"
 #include <math.h>
 #include <qrcode.h>       // ESP-IDF's QR encoder, already in the Arduino core
 #include <string.h>
@@ -10,36 +12,67 @@
 // =============================================================================
 namespace {
 
-constexpr int16_t SCR_W   = 320;
-constexpr int16_t SCR_H   = 240;
-constexpr int16_t TITLE_H = 24;
-constexpr int16_t FOOT_Y  = 214;
+constexpr int16_t SCR_W    = 320;
+constexpr int16_t SCR_H    = 240;
+constexpr int16_t HEAD_H   = 30;
+constexpr int16_t FOOT_Y   = 216;
+constexpr int16_t FOOT_H   = SCR_H - FOOT_Y;
+constexpr int16_t MARGIN   = 8;
+constexpr int16_t BODY_Y   = 34;               // first card on every page
+constexpr int16_t BODY_W   = SCR_W - 2 * MARGIN;
+constexpr int16_t PAD      = 10;               // text inset inside a card
+constexpr int16_t RADIUS   = 6;
 
-// White on near-black is the normal state. Cyan marks the one number this whole
-// project exists to produce. Red and amber are deliberately left unspent: a
-// palette that already shouts has nothing left to shout with when something is
-// wrong.
-constexpr uint16_t COL_BG    = TFT_BLACK;
-constexpr uint16_t COL_BAR   = 0x18E3;  // title bar, dark slate
-constexpr uint16_t COL_TEXT  = TFT_WHITE;
-constexpr uint16_t COL_LABEL = 0x8C71;  // mid grey
-constexpr uint16_t COL_PRIME = 0x07FF;  // cyan
-constexpr uint16_t COL_SEL   = 0x0335;  // selected menu row
+constexpr uint16_t rgb(uint8_t r, uint8_t g, uint8_t b) {
+    return (uint16_t)(((r & 0xF8) << 8) | ((g & 0xFC) << 3) | (b >> 3));
+}
 
-// Field slots. Caches are wiped on every layout change, so pages may reuse them.
-enum : uint8_t { F0, F1, F2, F3, F4, F5, F6, F7 };
+// Cyan marks the number a page exists to show. Green, amber and red only ever
+// mean fine, attention and fault, so colour never has to be guessed at.
+constexpr uint16_t COL_BG     = rgb(8, 12, 20);
+constexpr uint16_t COL_CARD   = rgb(28, 36, 50);
+constexpr uint16_t COL_TRACK  = rgb(48, 60, 80);     // empty gauge, dividers
+constexpr uint16_t COL_SEL    = rgb(14, 98, 128);    // selected menu row
+constexpr uint16_t COL_TEXT   = rgb(244, 248, 252);
+constexpr uint16_t COL_LABEL  = rgb(156, 170, 190);
+constexpr uint16_t COL_ACCENT = rgb(48, 212, 240);
+constexpr uint16_t COL_OK     = rgb(64, 216, 140);
+constexpr uint16_t COL_WARN   = rgb(255, 184, 48);
+constexpr uint16_t COL_FAULT  = rgb(200, 40, 48);
 
-// Current Bill page: six small rows, then the total, then one line of hint.
-constexpr int16_t BILL_Y0      = 30;
-constexpr int16_t BILL_PITCH   = 22;
-constexpr int16_t BILL_TOTAL_Y = 164;
-constexpr int16_t BILL_HINT_Y  = 196;
+// Field slots. Caches are wiped on every page change, so pages may reuse F0-F6.
+enum : uint8_t { F0, F1, F2, F3, F4, F5, F6, F_CLOCK, F_NET, F_FOOT };
+
+// Lists and label/value pages: five rows between header and footer.
+constexpr int16_t ROW_H     = 32;
+constexpr int16_t ROW_PITCH = 36;
+
+// Live page: gauge on the left, four readings on the right.
+constexpr int16_t  GAUGE_X     = 84;
+constexpr int16_t  GAUGE_Y     = 122;
+constexpr int16_t  GAUGE_R     = 76;
+constexpr int16_t  GAUGE_IR    = 65;
+constexpr uint16_t GAUGE_START = 45;    // degrees, clockwise from 6 o'clock
+constexpr int16_t  GAUGE_SWEEP = 270;
+constexpr int16_t  LIVE_X      = 172;
+constexpr int16_t  LIVE_W      = SCR_W - MARGIN - LIVE_X;
+constexpr int16_t  LIVE_H      = 40;
+constexpr int16_t  LIVE_PITCH  = 45;
+
+// Two-by-two card pages (Energy, Statistics).
+constexpr int16_t HALF_W = (BODY_W - MARGIN) / 2;
+constexpr int16_t HALF_X = MARGIN + HALF_W + MARGIN;
+
+// Current Bill page: six lines in one card, then the total.
+constexpr int16_t BILL_PITCH   = 21;
+constexpr int16_t BILL_TOTAL_Y = 170;
+constexpr int16_t BILL_TOTAL_H = 40;
 
 // Pay page: QR on the left, the bill it pays on the right.
 constexpr int16_t QR_X   = 8;
-constexpr int16_t QR_Y   = 30;
-constexpr int16_t QR_MAX = 180;   // px; keeps the code clear of the comms banner
-constexpr int16_t PAY_X  = 196;
+constexpr int16_t QR_Y   = 33;
+constexpr int16_t QR_MAX = 180;   // px; keeps the code clear of the footer
+constexpr int16_t PAY_X  = 198;
 
 void fmtNum(char *buf, size_t n, float v, uint8_t dec, const char *unit) {
     // A failed read is not zero and must never be drawn as one.
@@ -57,7 +90,16 @@ void fmtHms(char *buf, size_t n, uint32_t ms) {
              (unsigned)((s / 60) % 60), (unsigned)(s % 60));
 }
 
-void fmtRs(char *buf, size_t n, double rupees) { snprintf(buf, n, "Rs %.2f", rupees); }
+void fmtRs(char *buf, size_t n, double rupees) { snprintf(buf, n, "\u20B9%.2f", rupees); }
+
+// kWh to the watt-hour, giving up decimals only once `maxChars` runs out: the
+// leading digits of a big total must never be what falls off the card.
+void fmtKwh(char *buf, size_t n, double kWh, size_t maxChars) {
+    for (int dec = 3; dec >= 0; dec--) {
+        snprintf(buf, n, "%.*f", dec, kWh);
+        if (strlen(buf) <= maxChars) return;
+    }
+}
 
 // Wall-clock time in IST (NetManager sets TZ). An epoch of 0 was never known,
 // so it prints `unknown` rather than 1 January 1970.
@@ -134,13 +176,11 @@ bool DisplayManager::begin() {
 void DisplayManager::splash() {
     if (!ok_) return;
     tft_.fillScreen(COL_BG);
-    tft_.setTextDatum(MC_DATUM);
-    tft_.setTextColor(COL_PRIME, COL_BG);
-    tft_.drawString(FW_NAME, SCR_W / 2, 92, 4);
-    tft_.setTextColor(COL_LABEL, COL_BG);
-    tft_.drawString(FW_VERSION, SCR_W / 2, 130, 2);
-    tft_.drawString("Phase 2  -  measure, bill, connect", SCR_W / 2, 154, 2);
-    tft_.setTextDatum(TL_DATUM);
+    tft_.fillSmoothCircle(SCR_W / 2, 84, 24, COL_CARD, COL_BG);
+    label(SCR_W / 2, 84, ICON_BOLT, FONT_ICONS, COL_ACCENT, COL_CARD, MC_DATUM);
+    label(SCR_W / 2, 132, FW_NAME, FONT_MEDIUM, COL_TEXT, COL_BG, MC_DATUM);
+    label(SCR_W / 2, 158, "Measure, bill, connect", FONT_SMALL, COL_LABEL, COL_BG, MC_DATUM);
+    label(SCR_W / 2, 218, "v" FW_VERSION, FONT_SMALL, COL_LABEL, COL_BG, MC_DATUM);
 }
 
 void DisplayManager::wake(uint32_t now_ms) {
@@ -181,205 +221,340 @@ void DisplayManager::nudgeBrightness(int16_t delta) {
 }
 
 // =============================================================================
-//  Field plumbing
+//  Text plumbing
 // =============================================================================
 
-void DisplayManager::invalidateFields() {
+void DisplayManager::invalidate() {
     memset(cache_, 0, sizeof(cache_));
     // A control character can never equal a formatted value, so every field is
     // guaranteed to repaint on the next pass.
     for (uint8_t i = 0; i < MAX_FIELDS; i++) cache_[i][0] = '\x01';
+    gaugeDeg_ = -1;
 }
 
-void DisplayManager::useSprite(int16_t w, int16_t h) {
-    if (w == sprW_ && h == sprH_ && spr_.created()) return;
+bool DisplayManager::useSprite(int16_t w, int16_t h) {
+    if (w == sprW_ && h == sprH_ && spr_.created()) return true;
     spr_.deleteSprite();
     spr_.setColorDepth(16);
     spr_.createSprite(w, h);
+    spr_.setTextWrap(false, false);
     sprW_ = w;
     sprH_ = h;
+    return spr_.created();
 }
 
-void DisplayManager::field(uint8_t slot, int16_t x, int16_t y, const char *txt,
-                           uint8_t font, uint16_t colour, bool rightAlign) {
+void DisplayManager::label(int16_t x, int16_t y, const char *txt, const uint8_t *font,
+                           uint16_t colour, uint16_t bg, uint8_t datum) {
+    if (tftFont_ != font) {
+        tft_.loadFont(font);
+        tftFont_ = font;
+    }
+    tft_.setTextColor(colour, bg);
+    tft_.setTextDatum(datum);
+    tft_.drawString(txt, x, y);
+}
+
+void DisplayManager::field(uint8_t slot, int16_t x, int16_t y, int16_t w, int16_t h,
+                           const char *txt, const uint8_t *font, uint16_t colour,
+                           uint16_t bg, uint8_t datum) {
     if (!ok_ || slot >= MAX_FIELDS) return;
 
     char t[FIELD_LEN];
     snprintf(t, sizeof t, "%s", txt);
-    if (strcmp(cache_[slot], t) == 0) return;  // on screen already: touch nothing
+    // On screen already: touch nothing.
+    if (strcmp(cache_[slot], t) == 0 && cacheColour_[slot] == colour) return;
     strcpy(cache_[slot], t);
+    cacheColour_[slot] = colour;
 
-    // Resized only when a value actually changed, so pages that mix a 48 px hero
-    // with 30 px rows cost nothing extra while they sit still.
-    useSprite(fieldW_, fieldH_);
-    if (!spr_.created()) {
-        // Out of heap for a sprite: fall back to padded direct text, which still
-        // erases the previous value even if it can tear slightly.
-        tft_.setTextPadding(fieldW_);
-        tft_.setTextColor(colour, COL_BG);
-        tft_.setTextDatum(rightAlign ? TR_DATUM : TL_DATUM);
-        tft_.drawString(t, rightAlign ? x + fieldW_ : x, y, font);
-        tft_.setTextPadding(0);
-        tft_.setTextDatum(TL_DATUM);
+    const int16_t tx = datum == MR_DATUM ? w - 1 : datum == MC_DATUM ? w / 2 : 0;
+    if (!useSprite(w, h)) {
+        // Out of heap for a sprite: draw straight to the panel. It may flicker,
+        // but the reading is still right.
+        tft_.fillRect(x, y, w, h, bg);
+        label(x + tx, y + h / 2, t, font, colour, bg, datum);
         return;
     }
-
-    spr_.fillSprite(COL_BG);
-    spr_.setTextColor(colour, COL_BG);
-    spr_.setTextDatum(rightAlign ? TR_DATUM : TL_DATUM);
-    spr_.drawString(t, rightAlign ? fieldW_ - 2 : 2, 0, font);
+    if (sprFont_ != font) {
+        spr_.loadFont(font);
+        sprFont_ = font;
+    }
+    spr_.fillSprite(bg);
+    spr_.setTextColor(colour, bg);
+    spr_.setTextDatum(datum);
+    spr_.drawString(t, tx, h / 2);
     spr_.pushSprite(x, y);
+}
+
+// =============================================================================
+//  Building blocks
+// =============================================================================
+
+void DisplayManager::card(int16_t x, int16_t y, int16_t w, int16_t h) {
+    tft_.fillSmoothRoundRect(x, y, w, h, RADIUS, COL_CARD, COL_BG);
+}
+
+// "label ....... value" cards, up to five. rowValue() fills in the right side.
+void DisplayManager::drawRows(const char *const *labels, uint8_t count) {
+    for (uint8_t i = 0; i < count; i++) {
+        const int16_t y = BODY_Y + i * ROW_PITCH;
+        card(MARGIN, y, BODY_W, ROW_H);
+        label(MARGIN + PAD, y + ROW_H / 2, labels[i], FONT_SMALL, COL_LABEL, COL_CARD, ML_DATUM);
+    }
+}
+
+void DisplayManager::rowValue(uint8_t i, const char *txt, uint16_t colour) {
+    constexpr int16_t W = 176;
+    // Long network names and addresses drop to the small font instead of
+    // running under the label.
+    const uint8_t *font = strlen(txt) > 15 ? FONT_SMALL : FONT_MEDIUM;
+    field(i, MARGIN + BODY_W - PAD - W, BODY_Y + i * ROW_PITCH + 4, W, ROW_H - 8, txt,
+          font, colour, COL_CARD, MR_DATUM);
+}
+
+void DisplayManager::drawListRow(MenuSystem &menu, uint8_t i) {
+    const int16_t  y   = BODY_Y + i * ROW_PITCH;
+    const int16_t  mid = y + ROW_H / 2;
+    const bool     sel = (i == menu.cursor());
+    const uint16_t bg  = sel ? COL_SEL : COL_CARD;
+    const MenuNode &n  = menu.child(i);
+    tft_.fillSmoothRoundRect(MARGIN, y, BODY_W, ROW_H, RADIUS, bg, COL_BG);
+    label(MARGIN + 22, mid, n.icon, FONT_ICONS, sel ? COL_TEXT : COL_ACCENT, bg, MC_DATUM);
+    label(MARGIN + 44, mid, n.label, FONT_MEDIUM, COL_TEXT, bg, ML_DATUM);
+    label(MARGIN + BODY_W - 16, mid, ICON_CHEVRON, FONT_ICONS, sel ? COL_TEXT : COL_LABEL,
+          bg, MC_DATUM);
+}
+
+void DisplayManager::drawList(MenuSystem &menu) {
+    // Five rows fit above the footer; MENU_NODES keeps every list to five.
+    for (uint8_t i = 0; i < menu.childCount(); i++) drawListRow(menu, i);
+    lastCursor_ = menu.cursor();
+}
+
+// Power as a share of the sanctioned load. Only the slice that changed is drawn,
+// so the arc moves without flickering.
+void DisplayManager::drawGauge(float watts) {
+    const float full = (float)(SANCTIONED_LOAD_KW * 1000.0);
+    float share = isnan(watts) || watts < 0.0f ? 0.0f : watts / full;
+    const uint16_t colour = share > 1.0f ? COL_WARN : COL_ACCENT;
+    if (share > 1.0f) share = 1.0f;
+    const int16_t deg = (int16_t)(share * GAUGE_SWEEP + 0.5f);
+
+    const auto arc = [this](int16_t from, int16_t to, uint16_t c) {
+        if (to > from) {
+            tft_.drawArc(GAUGE_X, GAUGE_Y, GAUGE_R, GAUGE_IR, GAUGE_START + from,
+                         GAUGE_START + to, c, COL_BG);
+        }
+    };
+    if (gaugeDeg_ < 0 || colour != gaugeColour_) {
+        arc(0, deg, colour);
+        arc(deg, GAUGE_SWEEP, COL_TRACK);
+    } else {
+        arc(gaugeDeg_, deg, colour);     // grew
+        arc(deg, gaugeDeg_, COL_TRACK);  // shrank
+    }
+    gaugeDeg_    = deg;
+    gaugeColour_ = colour;
+}
+
+// =============================================================================
+//  Header and footer
+// =============================================================================
+
+// Clock and router state, on every page. The title is part of the chrome.
+void DisplayManager::drawHeader(const UiState &st) {
+    if (!st.net) return;
+    char buf[FIELD_LEN];
+    fmtTime(buf, sizeof buf, st.net->epoch, "%H:%M", "--:--");
+    field(F_CLOCK, 236, 3, 48, HEAD_H - 6, buf, FONT_SMALL, COL_LABEL, COL_BG, MR_DATUM);
+
+    const char *icon   = ICON_HOTSPOT;   // no router set up: hotspot only
+    uint16_t    colour = COL_LABEL;
+    switch (st.net->sta) {
+        case StaState::OFF:        break;
+        case StaState::CONNECTING: icon = ICON_WIFI; break;
+        case StaState::CONNECTED:  icon = ICON_WIFI;     colour = COL_OK;   break;
+        case StaState::GAVE_UP:    icon = ICON_WIFI_OFF; colour = COL_WARN; break;
+    }
+    field(F_NET, 288, 3, 24, HEAD_H - 6, icon, FONT_ICONS, colour, COL_BG, MC_DATUM);
+}
+
+// One line that says what the knob does here. A lost sensor or a just-finished
+// long press takes it over, because either matters more than a hint.
+void DisplayManager::drawFooter(uint32_t now_ms, MenuSystem &menu, const UiState &st) {
+    const uint32_t at        = menu.confirmedAtMs();
+    const bool     confirmed = at != 0 && elapsedMs(now_ms, at) < CONFIRM_MSG_MS;
+
+    const char *text   = "BACK to return";
+    uint16_t    colour = COL_LABEL;
+    uint16_t    bg     = COL_BG;
+    if (!st.commsOk) {
+        text   = "No sensor data. Check PZEM wiring";
+        colour = COL_TEXT;
+        bg     = COL_FAULT;
+    } else {
+        switch (menu.screen()) {
+            case ScreenId::HOME:       text = ""; break;   // page dots instead
+            case ScreenId::MENU:
+            case ScreenId::SETTINGS:   text = "Turn to choose, press to open"; break;
+            case ScreenId::BRIGHTNESS: text = "Turn the knob to adjust"; break;
+            case ScreenId::BILL:
+                text = confirmed ? "Bill closed. See Pay Last Bill" : "Hold the knob 1 s to close this bill";
+                break;
+            case ScreenId::RESET_SESSION:
+                text = confirmed ? "Session cleared" : "Hold the knob 1 s to clear";
+                break;
+            default: break;
+        }
+        if (confirmed) colour = COL_OK;
+    }
+
+    const bool repaint = strcmp(cache_[F_FOOT], text) != 0 || cacheColour_[F_FOOT] != colour;
+    field(F_FOOT, 0, FOOT_Y, SCR_W, FOOT_H, text, FONT_SMALL, colour, bg, MC_DATUM);
+    if (!repaint || *text) return;
+    for (uint8_t i = 0; i < MenuSystem::HOME_PAGES; i++) {
+        const bool    on = (i == menu.homePage());
+        const int16_t x  = SCR_W / 2 + (i - MenuSystem::HOME_PAGES / 2) * 16;
+        tft_.fillSmoothCircle(x, FOOT_Y + FOOT_H / 2, on ? 4 : 3, on ? COL_ACCENT : COL_TRACK, COL_BG);
+    }
 }
 
 // =============================================================================
 //  Chrome
 // =============================================================================
 
-void DisplayManager::drawTitle(const char *text) {
-    tft_.fillRect(0, 0, SCR_W, TITLE_H, COL_BAR);
-    tft_.setTextDatum(ML_DATUM);
-    tft_.setTextColor(COL_TEXT, COL_BAR);
-    tft_.drawString(text, 8, TITLE_H / 2, 2);
-    tft_.setTextDatum(TL_DATUM);
-}
-
-void DisplayManager::drawList(MenuSystem &menu) {
-    if (!ok_) return;
-    const uint8_t n = menu.childCount();
-    // 36 px pitch fits five rows above the comms banner; MENU_NODES keeps every
-    // list to five.
-    for (uint8_t i = 0; i < n; i++) {
-        const int16_t  y   = 36 + i * 36;
-        const bool     sel = (i == menu.cursor());
-        tft_.fillRect(8, y, SCR_W - 16, 32, sel ? COL_SEL : COL_BG);
-        tft_.setTextDatum(ML_DATUM);
-        tft_.setTextColor(sel ? COL_TEXT : COL_LABEL, sel ? COL_SEL : COL_BG);
-        tft_.drawString(menu.child(i).label, 20, y + 16, 4);
-        tft_.setTextDatum(TL_DATUM);
-    }
-}
-
-// Static labels for a two-column "label ....... value" page.
-void DisplayManager::drawRowLabels(const char *const *labels, uint8_t count,
-                                   int16_t firstY, int16_t pitch) {
-    tft_.setTextDatum(ML_DATUM);
-    tft_.setTextColor(COL_LABEL, COL_BG);
-    for (uint8_t i = 0; i < count; i++) {
-        tft_.drawString(labels[i], 10, firstY + i * pitch + 15, 2);
-    }
-    tft_.setTextDatum(TL_DATUM);
-}
-
 void DisplayManager::drawChrome(MenuSystem &menu, const UiState &st) {
-    static const char *LIVE_LABELS[]  = {"Voltage", "Current", "Power",
-                                         "Power factor", "Frequency"};
-    static const char *NET_LABELS[]   = {"Hotspot", "Dashboard", "Router",
-                                         "Router IP", "Clock (IST)"};
-    static const char *STATUS_LABELS[] = {"Uptime", "PZEM comms", "Last NVS save",
-                                          "Free heap"};
-    static const char *STATS_LABELS[]  = {"Peak power", "Average power",
-                                          "Minimum voltage", "Maximum voltage",
-                                          "Session runtime"};
+    static const char *STATUS_LABELS[] = {"Running for", "Energy sensor", "Last saved",
+                                          "Wi-Fi router", "Free memory"};
+    static const char *NET_LABELS[]    = {"Meter's Wi-Fi", "Dashboard", "Router",
+                                          "Router IP", "Date and time"};
+    static const char *ABOUT_LABELS[]  = {"Firmware", "Built", "Tariff", "Sanctioned load",
+                                          "Running for"};
+
+    const auto title = [this](const char *t) {
+        label(MARGIN, HEAD_H / 2, t, FONT_MEDIUM, COL_TEXT, COL_BG, ML_DATUM);
+    };
+    const auto small = [this](int16_t x, int16_t y, const char *t) {
+        label(x, y, t, FONT_SMALL, COL_LABEL, COL_CARD, ML_DATUM);
+    };
+    // Four cards, caption at the top of each. The value goes in below it.
+    const auto quad = [&](const char *a, const char *b, const char *c, const char *d) {
+        const char *const t[] = {a, b, c, d};
+        for (uint8_t i = 0; i < 4; i++) {
+            const int16_t x = i % 2 ? HALF_X : MARGIN;
+            const int16_t y = BODY_Y + (i / 2) * 68;
+            card(x, y, HALF_W, 62);
+            small(x + PAD, y + 15, t[i]);
+        }
+    };
 
     switch (menu.screen()) {
         case ScreenId::HOME:
             switch (menu.homePage()) {
-                case 0:
-                    drawTitle("LIVE READINGS");
-                    drawRowLabels(LIVE_LABELS, 5, 34, 36);
+                case 0: {
+                    static const char *L[] = {"Voltage", "Current", "Power factor", "Frequency"};
+                    title("Live");
+                    for (uint8_t i = 0; i < 4; i++) {
+                        const int16_t y = BODY_Y + i * LIVE_PITCH;
+                        card(LIVE_X, y, LIVE_W, LIVE_H);
+                        small(LIVE_X + PAD, y + 11, L[i]);
+                    }
+                    label(GAUGE_X, GAUGE_Y - 34, "Power", FONT_SMALL, COL_LABEL, COL_BG, MC_DATUM);
+                    char cap[24];
+                    snprintf(cap, sizeof cap, "of %.3g kW load", SANCTIONED_LOAD_KW);
+                    label(GAUGE_X, GAUGE_Y + 80, cap, FONT_SMALL, COL_LABEL, COL_BG, MC_DATUM);
                     break;
-                case 1:
-                    drawTitle("ENERGY");
-                    tft_.setTextColor(COL_LABEL, COL_BG);
-                    tft_.drawString("TOTAL  -  OUR METER", 10, 32, 2);
-                    tft_.setTextColor(COL_LABEL, COL_BG);
-                    tft_.drawString("kWh", 262, 74, 4);
-                    tft_.drawString("PZEM module", 10, 116, 2);
-                    tft_.drawString("This session", 10, 158, 2);
+                }
+                case 1: {
+                    static const char *L[] = {"Session", "This bill", "PZEM count"};
+                    title("Energy");
+                    card(MARGIN, BODY_Y, BODY_W, 92);
+                    small(MARGIN + PAD, BODY_Y + 18, "Total energy used");
+                    label(MARGIN + BODY_W - PAD, BODY_Y + 62, "kWh", FONT_LARGE, COL_LABEL,
+                          COL_CARD, MR_DATUM);
+                    for (uint8_t i = 0; i < 3; i++) {
+                        const int16_t x = MARGIN + i * 104;
+                        card(x, 134, 96, 76);
+                        small(x + PAD, 152, L[i]);
+                        small(x + PAD, 196, i == 1 ? "so far" : "kWh");
+                    }
                     break;
+                }
                 default:
-                    drawTitle("STATUS");
-                    drawRowLabels(STATUS_LABELS, 4, 34, 40);
+                    title("Status");
+                    drawRows(STATUS_LABELS, 5);
                     break;
             }
             break;
 
         case ScreenId::MENU:
         case ScreenId::SETTINGS:
-            drawTitle(menu.node().label);
+            title(menu.node().label);
             drawList(menu);
             break;
 
         case ScreenId::ENERGY:
-            drawTitle("ENERGY  -  BOTH COUNTERS");
-            tft_.setTextColor(COL_LABEL, COL_BG);
-            tft_.drawString("OUR ACCUMULATOR", 10, 34, 2);
-            tft_.drawString("PZEM COUNTER", 168, 34, 2);
-            tft_.drawString("SESSION", 10, 112, 2);
-            tft_.drawString("DIFFERENCE", 168, 112, 2);
-            tft_.drawString("All values in kWh.", 10, 190, 2);
+            title("Energy counters");
+            quad("This meter", "PZEM module", "This session", "Difference");
+            label(MARGIN, 186, "All in kWh. Difference is this meter", FONT_SMALL, COL_LABEL,
+                  COL_BG, ML_DATUM);
+            label(MARGIN, 203, "minus the PZEM's own counter.", FONT_SMALL, COL_LABEL,
+                  COL_BG, ML_DATUM);
             break;
 
         case ScreenId::STATS:
-            drawTitle("STATISTICS");
-            drawRowLabels(STATS_LABELS, 5, 34, 36);
+            title("Session statistics");
+            quad("Peak power", "Average power", "Lowest voltage", "Highest voltage");
+            card(MARGIN, BODY_Y + 136, BODY_W, 40);
+            small(MARGIN + PAD, BODY_Y + 156, "Session length");
             break;
 
         case ScreenId::RESET_SESSION:
-            drawTitle("RESET SESSION ENERGY");
-            tft_.setTextColor(COL_LABEL, COL_BG);
-            tft_.drawString("Session energy", 10, 34, 2);
-            tft_.drawString("kWh", 262, 74, 4);
-            tft_.setTextColor(COL_TEXT, COL_BG);
-            tft_.drawString("Hold SELECT for 1 second to clear.", 10, 138, 2);
-            tft_.setTextColor(COL_LABEL, COL_BG);
-            tft_.drawString("The lifetime total is not affected.", 10, 160, 2);
+            title("Reset session");
+            card(MARGIN, BODY_Y, BODY_W, 92);
+            small(MARGIN + PAD, BODY_Y + 18, "Session energy");
+            label(MARGIN + BODY_W - PAD, BODY_Y + 62, "kWh", FONT_LARGE, COL_LABEL, COL_CARD,
+                  MR_DATUM);
+            label(MARGIN, 150, "Clears the session energy and statistics.", FONT_SMALL,
+                  COL_TEXT, COL_BG, ML_DATUM);
+            label(MARGIN, 172, "Your total and your bill are not affected.", FONT_SMALL,
+                  COL_LABEL, COL_BG, ML_DATUM);
             break;
 
         case ScreenId::BRIGHTNESS:
-            drawTitle("BACKLIGHT BRIGHTNESS");
-            tft_.setTextColor(COL_LABEL, COL_BG);
-            tft_.drawString("%", 224, 74, 4);
-            tft_.drawString("Turn the encoder to adjust.", 10, 180, 2);
-            tft_.drawRect(10, 138, 300, 22, COL_LABEL);
+            title("Backlight");
+            card(MARGIN, BODY_Y, BODY_W, 140);
+            small(MARGIN + PAD, BODY_Y + 18, "Brightness");
             break;
 
         case ScreenId::ABOUT:
-            drawTitle("ABOUT");
-            tft_.setTextColor(COL_TEXT, COL_BG);
-            tft_.drawString(FW_NAME, 10, 40, 4);
-            tft_.setTextColor(COL_LABEL, COL_BG);
-            tft_.drawString("Firmware  " FW_VERSION, 10, 78, 2);
-            tft_.drawString("Built     " __DATE__, 10, 100, 2);
-            tft_.drawString("Phase 2: measure, bill, connect.", 10, 130, 2);
-            tft_.drawString("BESCOM LT-1 tariff, FY2026-27.", 10, 152, 2);
-            tft_.drawString("Uptime", 10, 182, 2);
+            title("About");
+            drawRows(ABOUT_LABELS, 5);
             break;
 
         case ScreenId::BILL: {
-            drawTitle("CURRENT BILL");
+            title("Current bill");
             char tax[16];
             snprintf(tax, sizeof tax, "Tax (%.0f%%)", TARIFF.taxRate * 100.0);
-            const char *labels[] = {"Cycle since", "Units (kWh)", "Energy charge",
+            const char *labels[] = {"Since", "Units used", "Energy charge",
                                     "Fixed charge", "Surcharges", tax};
-            tft_.setTextColor(COL_LABEL, COL_BG);
+            card(MARGIN, BODY_Y, BODY_W, 6 * BILL_PITCH + 6);
             for (uint8_t i = 0; i < 6; i++) {
-                tft_.drawString(labels[i], 10, BILL_Y0 + i * BILL_PITCH, 2);
+                small(MARGIN + PAD, BODY_Y + 3 + i * BILL_PITCH + BILL_PITCH / 2, labels[i]);
             }
-            tft_.drawFastHLine(10, BILL_TOTAL_Y - 6, SCR_W - 20, COL_LABEL);
-            tft_.setTextColor(COL_TEXT, COL_BG);
-            tft_.drawString("TOTAL", 10, BILL_TOTAL_Y + 5, 2);
+            card(MARGIN, BILL_TOTAL_Y, BODY_W, BILL_TOTAL_H);
+            label(MARGIN + PAD, BILL_TOTAL_Y + BILL_TOTAL_H / 2, "Total so far", FONT_MEDIUM,
+                  COL_TEXT, COL_CARD, ML_DATUM);
             break;
         }
 
         case ScreenId::PAY:
-            drawTitle("PAY LAST BILL");
+            title("Pay last bill");
             drawPay(st);
             break;
 
         case ScreenId::NETWORK:
-            drawTitle("NETWORK");
-            drawRowLabels(NET_LABELS, 5, 34, 36);
+            title("Network");
+            drawRows(NET_LABELS, 5);
             break;
     }
 }
@@ -387,36 +562,35 @@ void DisplayManager::drawChrome(MenuSystem &menu, const UiState &st) {
 // Drawn once per visit: the last bill cannot change while this screen is up,
 // since closing a cycle happens on a different screen.
 void DisplayManager::drawPay(const UiState &st) {
+    const auto line = [this](int16_t x, int16_t y, const char *t, uint16_t c) {
+        label(x, y, t, FONT_SMALL, c, COL_BG, ML_DATUM);
+    };
     if (!st.hasLastBill) {
-        tft_.setTextColor(COL_TEXT, COL_BG);
-        tft_.drawString("No bill closed yet.", 10, 44, 4);
-        tft_.setTextColor(COL_LABEL, COL_BG);
-        tft_.drawString("Close one from Billing > Current Bill", 10, 88, 2);
-        tft_.drawString("by holding SELECT for 1 second.", 10, 108, 2);
+        label(MARGIN, 58, "No bill closed yet", FONT_MEDIUM, COL_TEXT, COL_BG, ML_DATUM);
+        line(MARGIN, 88, "Open Billing, then Current Bill, and hold", COL_LABEL);
+        line(MARGIN, 108, "the knob for 1 second to close one.", COL_LABEL);
         return;
     }
 
     char buf[FIELD_LEN];
-    tft_.setTextColor(COL_LABEL, COL_BG);
-    tft_.drawString("Amount (Rs)", PAY_X, 34, 2);
-    tft_.drawString("Units", PAY_X, 92, 2);
-    tft_.drawString("Billed", PAY_X, 132, 2);
-    tft_.setTextColor(COL_PRIME, COL_BG);
-    fmtDouble(buf, sizeof buf, st.lastBill.total, 2, "");
-    tft_.drawString(buf, PAY_X, 52, 4);
-    tft_.setTextColor(COL_TEXT, COL_BG);
+    line(PAY_X, 44, "Amount", COL_LABEL);
+    fmtRs(buf, sizeof buf, st.lastBill.total);
+    // The large font fits up to Rs 9999.99 beside the QR.
+    label(PAY_X, 67, buf, st.lastBill.total < 10000.0 ? FONT_LARGE : FONT_MEDIUM, COL_ACCENT,
+          COL_BG, ML_DATUM);
+    line(PAY_X, 98, "Units", COL_LABEL);
     fmtDouble(buf, sizeof buf, st.lastBill.units, 3, "kWh");
-    tft_.drawString(buf, PAY_X, 108, 2);
+    line(PAY_X, 115, buf, COL_TEXT);
+    line(PAY_X, 141, "Closed on", COL_LABEL);
     fmtTime(buf, sizeof buf, st.lastBillEpoch, "%d-%m-%Y", "date unknown");
-    tft_.drawString(buf, PAY_X, 148, 2);
+    line(PAY_X, 158, buf, COL_TEXT);
 
     char uri[200];
     if (!billUpiUri(uri, sizeof uri, UPI_VPA, UPI_PAYEE_NAME, st.lastBill.total, st.lastBillEpoch)) {
-        tft_.setTextColor(COL_LABEL, COL_BG);
-        tft_.drawString("UPI not set up.", 10, 44, 2);
-        tft_.drawString("Put your UPI ID in", 10, 70, 2);
-        tft_.drawString("UPI_VPA in secrets.h", 10, 90, 2);
-        tft_.drawString("and re-flash.", 10, 110, 2);
+        label(MARGIN, 58, "UPI not set up", FONT_MEDIUM, COL_TEXT, COL_BG, ML_DATUM);
+        line(MARGIN, 88, "Put your UPI ID in", COL_LABEL);
+        line(MARGIN, 108, "UPI_VPA in secrets.h", COL_LABEL);
+        line(MARGIN, 128, "and upload again.", COL_LABEL);
         return;
     }
 
@@ -428,14 +602,13 @@ void DisplayManager::drawPay(const UiState &st) {
     const bool ok = esp_qrcode_generate(&cfg, uri) == ESP_OK && qrTarget.drawn;
     qrTarget.tft = nullptr;
     if (!ok) {
-        tft_.setTextColor(COL_LABEL, COL_BG);
-        tft_.drawString("QR too long to draw.", 10, 44, 2);
-        tft_.drawString("Shorten UPI_PAYEE_NAME.", 10, 64, 2);
+        label(MARGIN, 58, "QR too long", FONT_MEDIUM, COL_TEXT, COL_BG, ML_DATUM);
+        line(MARGIN, 88, "Use a shorter", COL_LABEL);
+        line(MARGIN, 108, "UPI_PAYEE_NAME.", COL_LABEL);
         return;
     }
-    tft_.setTextColor(COL_LABEL, COL_BG);
-    tft_.drawString("Scan with any", PAY_X, 176, 2);
-    tft_.drawString("UPI app", PAY_X, 192, 2);
+    line(PAY_X, 186, "Scan with any", COL_LABEL);
+    line(PAY_X, 203, "UPI app", COL_LABEL);
 }
 
 // =============================================================================
@@ -457,146 +630,166 @@ void DisplayManager::drawValues(uint32_t now_ms, MenuSystem &menu,
     const float pf = ok ? r.powerFactor  : NAN;
     const float f  = ok ? r.frequency_Hz : NAN;
 
+    // The value inside card n of a two-by-two page.
+    const auto quadValue = [&](uint8_t n, uint16_t colour) {
+        field(n, (n % 2 ? HALF_X : MARGIN) + PAD, BODY_Y + (n / 2) * 68 + 25, HALF_W - 2 * PAD,
+              32, buf, FONT_LARGE, colour, COL_CARD, ML_DATUM);
+    };
+
     switch (menu.screen()) {
         case ScreenId::HOME:
             if (menu.homePage() == 0) {
-                setFieldSize(200, 30);
-                fmtNum(buf, sizeof buf, v, 1, "V");   field(F0, 108, 34, buf, 4, COL_TEXT);
-                fmtNum(buf, sizeof buf, i, 3, "A");   field(F1, 108, 70, buf, 4, COL_TEXT);
-                fmtNum(buf, sizeof buf, p, 1, "W");   field(F2, 108, 106, buf, 4, COL_PRIME);
-                fmtNum(buf, sizeof buf, pf, 2, "");   field(F3, 108, 142, buf, 4, COL_TEXT);
-                fmtNum(buf, sizeof buf, f, 2, "Hz");  field(F4, 108, 178, buf, 4, COL_TEXT);
+                const auto live = [&](uint8_t n) {
+                    field(n, LIVE_X + PAD, BODY_Y + (n - F1) * LIVE_PITCH + 18, LIVE_W - 2 * PAD,
+                          20, buf, FONT_MEDIUM, COL_TEXT, COL_CARD, ML_DATUM);
+                };
+                drawGauge(p);
+                // Four digits fill the gauge, so tenths are dropped from 1000 W
+                // and the unit changes at 10 kW.
+                const bool kw = p >= 10000.0f;
+                fmtNum(buf, sizeof buf, kw ? p / 1000.0f : p, kw || p < 1000.0f ? 1 : 0, "");
+                field(F0, GAUGE_X - 56, GAUGE_Y - 23, 112, 46, buf, FONT_HERO, COL_TEXT, COL_BG, MC_DATUM);
+                field(F5, GAUGE_X - 25, GAUGE_Y + 24, 50, 20, kw ? "kW" : "W", FONT_MEDIUM,
+                      COL_LABEL, COL_BG, MC_DATUM);
+                if (isnan(p)) snprintf(buf, sizeof buf, "---");
+                else snprintf(buf, sizeof buf, "%.0f%%", p / (SANCTIONED_LOAD_KW * 10.0));
+                field(F6, GAUGE_X - 34, GAUGE_Y + 50, 68, 22, buf, FONT_MEDIUM,
+                      p > SANCTIONED_LOAD_KW * 1000.0 ? COL_WARN : COL_ACCENT, COL_BG, MC_DATUM);
+                fmtNum(buf, sizeof buf, v, 1, "V");   live(F1);
+                fmtNum(buf, sizeof buf, i, 3, "A");   live(F2);
+                fmtNum(buf, sizeof buf, pf, 2, "");   live(F3);
+                fmtNum(buf, sizeof buf, f, 2, "Hz");  live(F4);
             } else if (menu.homePage() == 1) {
-                setFieldSize(240, 48);
                 fmtDouble(buf, sizeof buf, st.totalWh / 1000.0, 3, "");
-                field(F0, 10, 52, buf, 6, COL_PRIME);
-                setFieldSize(180, 30);
-                fmtNum(buf, sizeof buf, ok ? r.energy_kWh : NAN, 3, "kWh");
-                field(F1, 130, 112, buf, 4, COL_TEXT);
-                fmtDouble(buf, sizeof buf, st.sessionWh / 1000.0, 3, "kWh");
-                field(F2, 130, 154, buf, 4, COL_TEXT);
+                field(F0, MARGIN + PAD, BODY_Y + 36, 220, 48, buf, FONT_HERO, COL_ACCENT,
+                      COL_CARD, ML_DATUM);
+                const auto third = [&](uint8_t n) {
+                    field(n, MARGIN + (n - F1) * 104 + PAD, 162, 82, 24, buf, FONT_MEDIUM,
+                          COL_TEXT, COL_CARD, ML_DATUM);
+                };
+                fmtKwh(buf, sizeof buf, st.sessionWh / 1000.0, 7);
+                third(F1);
+                // Paise stop fitting at four digits; Current Bill has them all.
+                if (st.cycleBill.total < 1000.0) fmtRs(buf, sizeof buf, st.cycleBill.total);
+                else snprintf(buf, sizeof buf, "\u20B9%.0f", st.cycleBill.total);
+                third(F2);
+                if (ok && !isnan(r.energy_kWh)) fmtKwh(buf, sizeof buf, r.energy_kWh, 7);
+                else snprintf(buf, sizeof buf, "---");
+                third(F3);
             } else {
-                setFieldSize(190, 30);
                 fmtHms(buf, sizeof buf, now_ms);
-                field(F0, 120, 34, buf, 4, COL_TEXT);
+                rowValue(F0, buf, COL_TEXT);
                 if (ok) snprintf(buf, sizeof buf, "OK");
-                else    snprintf(buf, sizeof buf, "FAIL %u", (unsigned)st.failCount);
-                field(F1, 120, 74, buf, 4, ok ? COL_TEXT : COL_PRIME);
+                else    snprintf(buf, sizeof buf, "%u failed", (unsigned)st.failCount);
+                rowValue(F1, buf, ok ? COL_OK : COL_WARN);
                 if (st.everSaved) {
-                    snprintf(buf, sizeof buf, "%us ago",
+                    snprintf(buf, sizeof buf, "%u s ago",
                              (unsigned)(elapsedMs(now_ms, st.lastSaveMs) / 1000));
                 } else {
-                    snprintf(buf, sizeof buf, "never");
+                    snprintf(buf, sizeof buf, "not yet");
                 }
-                field(F2, 120, 114, buf, 4, COL_TEXT);
-                snprintf(buf, sizeof buf, "%u B", (unsigned)ESP.getFreeHeap());
-                field(F3, 120, 154, buf, 4, COL_TEXT);
+                rowValue(F2, buf, COL_TEXT);
+                const StaState sta = st.net ? st.net->sta : StaState::OFF;
+                rowValue(F3, sta == StaState::CONNECTED  ? "connected"
+                           : sta == StaState::CONNECTING ? "connecting"
+                           : sta == StaState::GAVE_UP    ? "not found" : "not set up",
+                         sta == StaState::CONNECTED ? COL_OK
+                           : sta == StaState::GAVE_UP ? COL_WARN : COL_TEXT);
+                snprintf(buf, sizeof buf, "%u KB", (unsigned)(ESP.getFreeHeap() / 1024));
+                rowValue(F4, buf, COL_TEXT);
             }
             break;
 
-        case ScreenId::ENERGY:
-            setFieldSize(145, 34);
-            fmtDouble(buf, sizeof buf, st.totalWh / 1000.0, 3, "");
-            field(F0, 10, 56, buf, 4, COL_PRIME, false);
-            fmtNum(buf, sizeof buf, ok ? r.energy_kWh : NAN, 3, "");
-            field(F1, 168, 56, buf, 4, COL_TEXT, false);
-            fmtDouble(buf, sizeof buf, st.sessionWh / 1000.0, 3, "");
-            field(F2, 10, 134, buf, 4, COL_TEXT, false);
-            if (ok && !isnan(r.energy_kWh)) {
-                fmtDouble(buf, sizeof buf, st.totalWh / 1000.0 - r.energy_kWh, 3, "");
-            } else {
-                snprintf(buf, sizeof buf, "---");
-            }
-            field(F3, 168, 134, buf, 4, COL_TEXT, false);
-            break;
-
-        case ScreenId::STATS:
-            // x=160, not 120: "Minimum voltage" is the longest label on any page
-            // and would sit under the sprite, getting clipped every repaint.
-            setFieldSize(150, 30);
-            fmtNum(buf, sizeof buf, s.peakW, 1, "W");  field(F0, 160, 34, buf, 4, COL_TEXT);
-            fmtNum(buf, sizeof buf, s.avgW(), 1, "W"); field(F1, 160, 70, buf, 4, COL_TEXT);
-            fmtNum(buf, sizeof buf, s.minV, 1, "V");   field(F2, 160, 106, buf, 4, COL_TEXT);
-            fmtNum(buf, sizeof buf, s.maxV, 1, "V");   field(F3, 160, 142, buf, 4, COL_TEXT);
-            fmtHms(buf, sizeof buf, elapsedMs(now_ms, s.startMs));
-            field(F4, 160, 178, buf, 4, COL_TEXT);
-            break;
-
-        case ScreenId::RESET_SESSION: {
-            setFieldSize(240, 48);
-            fmtDouble(buf, sizeof buf, st.sessionWh / 1000.0, 3, "");
-            field(F0, 10, 52, buf, 6, COL_PRIME);
-            setFieldSize(300, 30);
-            const uint32_t at = menu.confirmedAtMs();
-            const bool     recent = at != 0 && elapsedMs(now_ms, at) < CONFIRM_MSG_MS;
-            field(F1, 10, 182, recent ? "SESSION CLEARED" : "", 4, COL_PRIME, false);
+        case ScreenId::ENERGY: {
+            const bool pzem = ok && !isnan(r.energy_kWh);
+            fmtKwh(buf, sizeof buf, st.totalWh / 1000.0, 8);
+            quadValue(F0, COL_ACCENT);
+            if (pzem) fmtKwh(buf, sizeof buf, r.energy_kWh, 8);
+            else      snprintf(buf, sizeof buf, "---");
+            quadValue(F1, COL_TEXT);
+            fmtKwh(buf, sizeof buf, st.sessionWh / 1000.0, 8);
+            quadValue(F2, COL_TEXT);
+            if (pzem) fmtKwh(buf, sizeof buf, st.totalWh / 1000.0 - r.energy_kWh, 8);
+            else      snprintf(buf, sizeof buf, "---");
+            quadValue(F3, COL_TEXT);
             break;
         }
 
+        case ScreenId::STATS:
+            fmtNum(buf, sizeof buf, s.peakW, 1, "W");  quadValue(F0, COL_ACCENT);
+            fmtNum(buf, sizeof buf, s.avgW(), 1, "W"); quadValue(F1, COL_TEXT);
+            fmtNum(buf, sizeof buf, s.minV, 1, "V");   quadValue(F2, COL_TEXT);
+            fmtNum(buf, sizeof buf, s.maxV, 1, "V");   quadValue(F3, COL_TEXT);
+            fmtHms(buf, sizeof buf, elapsedMs(now_ms, s.startMs));
+            field(F4, MARGIN + BODY_W - PAD - 150, BODY_Y + 144, 150, 24, buf, FONT_MEDIUM,
+                  COL_TEXT, COL_CARD, MR_DATUM);
+            break;
+
+        case ScreenId::RESET_SESSION:
+            fmtDouble(buf, sizeof buf, st.sessionWh / 1000.0, 3, "");
+            field(F0, MARGIN + PAD, BODY_Y + 36, 220, 48, buf, FONT_HERO, COL_ACCENT, COL_CARD,
+                  ML_DATUM);
+            break;
+
         case ScreenId::BRIGHTNESS: {
             const uint8_t pct = (uint8_t)((brightness_ * 100U) / BACKLIGHT_MAX);
-            setFieldSize(200, 48);
-            snprintf(buf, sizeof buf, "%u", (unsigned)pct);
-            field(F0, 10, 52, buf, 6, COL_PRIME);
+            snprintf(buf, sizeof buf, "%u%%", (unsigned)pct);
+            field(F0, MARGIN + PAD, BODY_Y + 42, 120, 34, buf, FONT_LARGE, COL_ACCENT, COL_CARD,
+                  ML_DATUM);
             // A solid overwrite of a rectangle cannot tear, so the bar is drawn
             // directly rather than through a sprite.
-            const int16_t fillW = (int16_t)((296L * pct) / 100);
-            tft_.fillRect(12, 140, fillW, 18, COL_PRIME);
-            tft_.fillRect(12 + fillW, 140, 296 - fillW, 18, COL_BG);
+            constexpr int16_t BAR_W = BODY_W - 2 * PAD;
+            const int16_t     fillW = (int16_t)(((int32_t)BAR_W * pct) / 100);
+            tft_.fillRect(MARGIN + PAD, BODY_Y + 96, fillW, 14, COL_ACCENT);
+            tft_.fillRect(MARGIN + PAD + fillW, BODY_Y + 96, BAR_W - fillW, 14, COL_TRACK);
             break;
         }
 
         case ScreenId::ABOUT:
-            setFieldSize(180, 30);
+            rowValue(F0, FW_VERSION, COL_TEXT);
+            rowValue(F1, __DATE__, COL_TEXT);
+            rowValue(F2, "BESCOM LT-1, 2026-27", COL_TEXT);
+            fmtDouble(buf, sizeof buf, SANCTIONED_LOAD_KW, 1, "kW");
+            rowValue(F3, buf, COL_TEXT);
             fmtHms(buf, sizeof buf, now_ms);
-            field(F0, 90, 178, buf, 2, COL_TEXT, false);
+            rowValue(F4, buf, COL_TEXT);
             break;
 
         case ScreenId::BILL: {
             const Bill &b = st.cycleBill;
-            setFieldSize(170, 18);
+            const auto line = [&](uint8_t n) {
+                field(n, MARGIN + BODY_W - PAD - 170, BODY_Y + 3 + n * BILL_PITCH + 1, 170,
+                      BILL_PITCH - 2, buf, FONT_SMALL, COL_TEXT, COL_CARD, MR_DATUM);
+            };
             fmtTime(buf, sizeof buf, st.hasLastBill ? st.lastBillEpoch : 0, "%d-%m-%Y",
                     st.hasLastBill ? "date unknown" : "installation");
-            field(F0, 140, BILL_Y0, buf, 2, COL_TEXT);
-            fmtDouble(buf, sizeof buf, b.units, 3, "");
-            field(F1, 140, BILL_Y0 + BILL_PITCH, buf, 2, COL_TEXT);
-            fmtRs(buf, sizeof buf, b.energy);
-            field(F2, 140, BILL_Y0 + 2 * BILL_PITCH, buf, 2, COL_TEXT);
-            fmtRs(buf, sizeof buf, b.fixed);
-            field(F3, 140, BILL_Y0 + 3 * BILL_PITCH, buf, 2, COL_TEXT);
-            fmtRs(buf, sizeof buf, b.surcharge);
-            field(F4, 140, BILL_Y0 + 4 * BILL_PITCH, buf, 2, COL_TEXT);
-            fmtRs(buf, sizeof buf, b.tax);
-            field(F5, 140, BILL_Y0 + 5 * BILL_PITCH, buf, 2, COL_TEXT);
-            setFieldSize(200, 28);
+            line(F0);
+            fmtDouble(buf, sizeof buf, b.units, 3, "kWh");  line(F1);
+            fmtRs(buf, sizeof buf, b.energy);               line(F2);
+            fmtRs(buf, sizeof buf, b.fixed);                line(F3);
+            fmtRs(buf, sizeof buf, b.surcharge);            line(F4);
+            fmtRs(buf, sizeof buf, b.tax);                  line(F5);
             fmtRs(buf, sizeof buf, b.total);
-            field(F6, 110, BILL_TOTAL_Y, buf, 4, COL_PRIME);
-
-            const uint32_t at     = menu.confirmedAtMs();
-            const bool     recent = at != 0 && elapsedMs(now_ms, at) < CONFIRM_MSG_MS;
-            setFieldSize(300, 18);
-            field(F7, 10, BILL_HINT_Y,
-                  recent ? "Bill closed - see Pay Last Bill" : "Hold SELECT 1 s to close this bill",
-                  2, recent ? COL_PRIME : COL_LABEL, false);
+            field(F6, MARGIN + BODY_W - PAD - 170, BILL_TOTAL_Y + 4, 170, BILL_TOTAL_H - 8, buf,
+                  FONT_LARGE, COL_ACCENT, COL_CARD, MR_DATUM);
             break;
         }
 
         case ScreenId::NETWORK: {
             if (!st.net) break;
             const NetStatus &n = *st.net;
-            // Font 2 in a 30 px row: +7 centres it on the label beside it.
-            setFieldSize(190, 18);
-            field(F0, 120, 34 + 7, WIFI_AP_SSID, 2, COL_TEXT, false);
+            rowValue(F0, WIFI_AP_SSID, COL_TEXT);
             snprintf(buf, sizeof buf, "http://%s", n.apIp);
-            field(F1, 120, 70 + 7, buf, 2, COL_PRIME, false);
+            rowValue(F1, buf, COL_ACCENT);
             const char *sta = "not set up";
-            if (n.sta == StaState::CONNECTING) sta = "connecting...";
+            if (n.sta == StaState::CONNECTING) sta = "connecting";
             if (n.sta == StaState::CONNECTED)  sta = WIFI_STA_SSID;
-            if (n.sta == StaState::GAVE_UP)    sta = "not found - gave up";
-            field(F2, 120, 106 + 7, sta, 2, COL_TEXT, false);
-            field(F3, 120, 142 + 7, n.staIp[0] ? n.staIp : "---", 2, COL_TEXT, false);
-            fmtTime(buf, sizeof buf, n.epoch, "%d-%m-%Y %H:%M:%S", "not synced");
-            field(F4, 120, 178 + 7, buf, 2, COL_TEXT, false);
+            if (n.sta == StaState::GAVE_UP)    sta = "not found";
+            rowValue(F2, sta, n.sta == StaState::CONNECTED ? COL_OK
+                            : n.sta == StaState::GAVE_UP   ? COL_WARN : COL_TEXT);
+            rowValue(F3, n.staIp[0] ? n.staIp : "---", COL_TEXT);
+            fmtTime(buf, sizeof buf, n.epoch, "%d-%m-%Y %H:%M:%S", "not set");
+            rowValue(F4, buf, COL_TEXT);
             break;
         }
 
@@ -605,27 +798,6 @@ void DisplayManager::drawValues(uint32_t now_ms, MenuSystem &menu,
         case ScreenId::SETTINGS:
             break;  // static, nothing to refresh
     }
-}
-
-// =============================================================================
-//  Comms banner
-// =============================================================================
-
-void DisplayManager::drawBanner(bool show) {
-    if (show == bannerUp_) return;
-    bannerUp_ = show;
-    if (!show) {
-        tft_.fillRect(0, FOOT_Y, SCR_W, SCR_H - FOOT_Y, COL_BG);
-        return;
-    }
-    // Inverted rather than red: red stays unspent (see the palette above), and
-    // black-on-white is just as impossible to miss.
-    tft_.fillRect(0, FOOT_Y, SCR_W, SCR_H - FOOT_Y, TFT_WHITE);
-    tft_.setTextDatum(MC_DATUM);
-    tft_.setTextColor(TFT_BLACK, TFT_WHITE);
-    tft_.drawString("PZEM COMMS FAIL  -  CHECK UART WIRING", SCR_W / 2,
-                    FOOT_Y + (SCR_H - FOOT_Y) / 2, 2);
-    tft_.setTextDatum(TL_DATUM);
 }
 
 // =============================================================================
@@ -643,8 +815,7 @@ void DisplayManager::tick(uint32_t now_ms, MenuSystem &menu, const UiState &st) 
         lastInputMs_ = now_ms;
         menu.takeLayoutDirty();  // consume, then force our own first full paint
         tft_.fillScreen(COL_BG);
-        invalidateFields();
-        bannerUp_     = false;
+        invalidate();
         lastNode_     = &menu.node();
         lastHomePage_ = menu.homePage();
         drawChrome(menu, st);
@@ -658,12 +829,13 @@ void DisplayManager::tick(uint32_t now_ms, MenuSystem &menu, const UiState &st) 
             // cursor repaints two rows, not the screen — that is the difference
             // between a menu that feels solid and one that flashes.
             tft_.fillScreen(COL_BG);
-            invalidateFields();
-            bannerUp_ = false;
+            invalidate();
             drawChrome(menu, st);
-        } else if (menu.screen() == ScreenId::MENU ||
-                   menu.screen() == ScreenId::SETTINGS) {
-            drawList(menu);
+        } else if ((menu.screen() == ScreenId::MENU || menu.screen() == ScreenId::SETTINGS) &&
+                   menu.cursor() != lastCursor_) {
+            drawListRow(menu, lastCursor_);
+            drawListRow(menu, menu.cursor());
+            lastCursor_ = menu.cursor();
         }
     } else if (elapsedMs(now_ms, lastRefreshMs_) < DISPLAY_REFRESH_MS) {
         serviceBacklight(now_ms);
@@ -671,7 +843,8 @@ void DisplayManager::tick(uint32_t now_ms, MenuSystem &menu, const UiState &st) 
     }
 
     lastRefreshMs_ = now_ms;
+    drawHeader(st);
     drawValues(now_ms, menu, st);
-    drawBanner(!st.commsOk);
+    drawFooter(now_ms, menu, st);
     serviceBacklight(now_ms);
 }

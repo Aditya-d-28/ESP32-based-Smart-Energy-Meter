@@ -141,6 +141,20 @@ pio run -e esp32doit-devkit-v1 -t upload
 
 The home screen changes by itself between live readings, energy and status.
 
+![The meter's screens](docs/screens.png)
+
+| Screen | What it shows |
+|---|---|
+| Live | Power being used now, in the ring. The ring fills up as power approaches your sanctioned load and turns amber above it. Voltage, current, power factor and frequency are on the right |
+| Energy | Total units (kWh) used, units since the last session reset, the bill so far, and the PZEM's own count for comparison |
+| Status | Time since power-on, whether the PZEM is answering, when the total was last saved, router connection and free memory |
+| Current Bill | Every charge in the running bill, and the total |
+| Statistics | Highest and average power, and lowest and highest voltage, this session |
+
+At the top right are the time and the router connection: green when connected,
+grey while connecting, amber when not found. Rings instead of the Wi-Fi symbol
+mean no router is set up. `---` means there is no reading.
+
 **Make a bill:** open Billing → Current Bill and hold the knob for 1 second. This
 closes the bill and starts a new one.
 
@@ -198,7 +212,7 @@ The meter may show a small power even with nothing connected. To set the cutoff:
 
 | Problem | Try this |
 |---|---|
-| "PZEM COMMS FAIL" on the display | Check that the PZEM has mains supply, and that TX and RX are not swapped |
+| "No sensor data" on the display | Check that the PZEM has mains supply, and that TX and RX are not swapped |
 | White or blank display | Check the DC and RESET wires |
 | Picture rotated or colours wrong | Your display panel is different: change `TFT_MADCTL_LANDSCAPE` in `config.h` |
 | Bill says "date unknown" | Check the RTC wiring, or connect the meter to the internet once |
