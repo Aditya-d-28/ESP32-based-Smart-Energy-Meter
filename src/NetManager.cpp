@@ -1,6 +1,7 @@
 #include "NetManager.h"
 #include "EnergyStore.h"  // elapsedMs()
 #include "RtcClock.h"
+#include "StaLink.h"
 #include <esp_sntp.h>
 #include <sys/time.h>
 #include "dashboard_html.h"
@@ -155,29 +156,40 @@ void NetManager::tick(uint32_t now_ms, const UiState &st) {
     st_ = nullptr;
 
     const bool up = WiFi.status() == WL_CONNECTED;
-    switch (status_.sta) {
-        case StaState::CONNECTING:
-            if (up) {
-                status_.sta = StaState::CONNECTED;
-                snprintf(status_.staIp, sizeof status_.staIp, "%s",
-                         WiFi.localIP().toString().c_str());
-            } else if (elapsedMs(now_ms, staSinceMs_) >= STA_GIVEUP_MS) {
-                // ponytail: gives up until reboot; retry on a timer if the
-                // router is expected to come and go.
-                WiFi.disconnect();
-                WiFi.mode(WIFI_AP);
-                status_.sta = StaState::GAVE_UP;
-            }
+    switch (staNext(status_.sta, up, elapsedMs(now_ms, staSinceMs_))) {
+        case StaAction::CONNECTED:
+            status_.sta = StaState::CONNECTED;
+            snprintf(status_.staIp, sizeof status_.staIp, "%s",
+                     WiFi.localIP().toString().c_str());
+            WiFi.setAutoReconnect(true);  // the core handles short dropouts
+            Serial.println(F("# router connected"));
             break;
-        case StaState::CONNECTED:
-            if (!up) {
-                // The core reconnects on its own; give it the same grace period.
-                status_.sta     = StaState::CONNECTING;
-                status_.staIp[0] = '\0';
-                staSinceMs_     = now_ms;
-            }
+        case StaAction::LOST:
+            // The core reconnects on its own; give it the same grace period.
+            status_.sta      = StaState::CONNECTING;
+            status_.staIp[0] = '\0';
+            staSinceMs_      = now_ms;
+            Serial.println(F("# router lost"));
             break;
-        default:
+        case StaAction::STOP:
+            // Auto-reconnect off first, or the core goes on scanning back to
+            // back. The mode stays AP+STA: an idle station does not disturb the
+            // hotspot, and switching modes at every retry might.
+            WiFi.setAutoReconnect(false);
+            WiFi.disconnect();
+            status_.sta = StaState::WAITING;
+            Serial.println(F("# router not found - will retry"));
+            break;
+        case StaAction::RETRY:
+            // Returns at once. With auto-reconnect off a missing router costs
+            // one scan, not STA_GIVEUP_MS of them, so a phone on the hotspot
+            // has the best chance of staying connected.
+            WiFi.begin(WIFI_STA_SSID, WIFI_STA_PASSWORD);
+            status_.sta = StaState::CONNECTING;
+            staSinceMs_ = now_ms;
+            Serial.println(F("# router: trying again"));
+            break;
+        case StaAction::NONE:
             break;
     }
 

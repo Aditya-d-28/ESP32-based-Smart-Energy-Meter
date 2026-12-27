@@ -141,6 +141,20 @@ pio run -e esp32doit-devkit-v1 -t upload
 
 The home screen changes by itself between live readings, energy and status.
 
+![The meter's screens](docs/screens.png)
+
+| Screen | What it shows |
+|---|---|
+| Live | Power being used now, in the ring. The ring fills up as power approaches your sanctioned load and turns amber above it. Voltage, current, power factor and frequency are on the right |
+| Energy | Total units (kWh) used, units since the last session reset, the bill so far, and the PZEM's own count for comparison |
+| Status | Time since power-on, whether the PZEM is answering, when the total was last saved, router connection and free memory |
+| Current Bill | Every charge in the running bill, and the total |
+| Statistics | Highest and average power, and lowest and highest voltage, this session |
+
+At the top right are the time and the router connection: green when connected,
+grey while connecting, amber when not found (it tries again every 5 minutes). Rings instead of the Wi-Fi symbol
+mean no router is set up. `---` means there is no reading.
+
 **Make a bill:** open Billing → Current Bill and hold the knob for 1 second. This
 closes the bill and starts a new one.
 
@@ -182,6 +196,7 @@ These are in `src/config.h`, except the tariff.
 | `POWER_CUTOFF_W` | Power at or below this is counted as zero (default 5 W) |
 | `ENC_REVERSED` | Set to `true` if the knob works backwards |
 | `ENC_STEPS_PER_DETENT` | Raise it if one click moves two rows, lower it if two clicks move one |
+| `STA_RETRY_MS` | How often to look for the router again when it is missing (default 5 minutes). Each try can briefly disconnect phones from the meter's hotspot |
 | `NVS_SAVE_MS` | How often the total is saved (default 60 s). Saving much more often wears out the flash memory |
 | Tariff rates | In `src/Billing.h`. Update them when BESCOM changes its rates |
 
@@ -198,13 +213,13 @@ The meter may show a small power even with nothing connected. To set the cutoff:
 
 | Problem | Try this |
 |---|---|
-| "PZEM COMMS FAIL" on the display | Check that the PZEM has mains supply, and that TX and RX are not swapped |
+| "No sensor data" on the display | Check that the PZEM has mains supply, and that TX and RX are not swapped |
 | White or blank display | Check the DC and RESET wires |
 | Picture rotated or colours wrong | Your display panel is different: change `TFT_MADCTL_LANDSCAPE` in `config.h` |
 | Bill says "date unknown" | Check the RTC wiring, or connect the meter to the internet once |
 | "UPI not set up" | Fill in `UPI_VPA` in `secrets.h` and upload again |
 | Phone cannot open the dashboard | Join the meter's own Wi-Fi, and turn off mobile data if the page does not load |
-| Blynk shows the device offline | Check the router name and password. The meter stops trying after 30 seconds, so restart it |
+| Blynk shows the device offline | Check the router name and password. The meter tries again every 5 minutes, so after a power cut give it a few minutes |
 
 ## Good to know
 
