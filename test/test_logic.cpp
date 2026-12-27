@@ -1,7 +1,7 @@
 // =============================================================================
 //  Host-side check for the pieces of this firmware that are logic rather than
 //  wiring: the energy integration maths, the bill, the UPI link, the encoder
-//  decoder and the menu navigation.
+//  decoder, the menu navigation and the router retry timing.
 //
 //  No ESP32, no framework, no fixtures. Build and run:
 //
@@ -23,6 +23,7 @@
 #include "InputManager.h"  // quadStep(), takeDetent()
 #include "MenuSystem.h"
 #include "RtcClock.h"
+#include "StaLink.h"
 
 static bool near(double a, double b, double eps = 1e-9) {
     return std::fabs(a - b) < eps;
@@ -387,7 +388,48 @@ static void testRtc() {
     }
 }
 
+static void testStaRetry() {
+    // Power cut: the meter boots at once, the router only answers `routerUpAt`
+    // later. Runs the same transitions NetManager::tick() makes, starting just
+    // short of the millis() wrap so the rollover is crossed on the way.
+    const uint32_t routerUpAt = 12 * 60000u;
+    const uint32_t boot       = 0xFFFFFFFFu - 100000u;
+    StaState s        = StaState::CONNECTING;
+    uint32_t since    = boot;
+    int      attempts = 1;
+    uint32_t onlineAt = 0;
+    for (uint32_t t = 0; t < 20 * 60000u; t += 100) {
+        const uint32_t now = boot + t;
+        // An attempt only succeeds while one is running.
+        const bool up = t >= routerUpAt && (s == StaState::CONNECTING || s == StaState::CONNECTED);
+        switch (staNext(s, up, elapsedMs(now, since))) {
+            case StaAction::CONNECTED: s = StaState::CONNECTED; onlineAt = t; break;
+            case StaAction::STOP:
+                assert(elapsedMs(now, since) == STA_GIVEUP_MS);
+                s = StaState::WAITING;
+                break;
+            case StaAction::RETRY:
+                assert(elapsedMs(now, since) == STA_RETRY_MS);
+                s = StaState::CONNECTING;
+                since = now;
+                attempts++;
+                break;
+            case StaAction::LOST: assert(false); break;
+            case StaAction::NONE: break;
+        }
+    }
+    // Tries at 0, 5 and 10 minutes miss; the one at 15 minutes connects.
+    assert(s == StaState::CONNECTED && attempts == 4);
+    assert(onlineAt >= 3 * STA_RETRY_MS && onlineAt < 3 * STA_RETRY_MS + 1000);
+
+    // A dropped link is noticed, and no router configured means no attempts.
+    assert(staNext(StaState::CONNECTED, false, 0) == StaAction::LOST);
+    assert(staNext(StaState::CONNECTED, true, 0xFFFFFFFFu) == StaAction::NONE);
+    assert(staNext(StaState::OFF, false, 0xFFFFFFFFu) == StaAction::NONE);
+}
+
 int main() {
+    testStaRetry();
     testRtc();
     testElapsed();
     testIntegration();

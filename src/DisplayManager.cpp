@@ -373,7 +373,7 @@ void DisplayManager::drawHeader(const UiState &st) {
         case StaState::OFF:        break;
         case StaState::CONNECTING: icon = ICON_WIFI; break;
         case StaState::CONNECTED:  icon = ICON_WIFI;     colour = COL_OK;   break;
-        case StaState::GAVE_UP:    icon = ICON_WIFI_OFF; colour = COL_WARN; break;
+        case StaState::WAITING:    icon = ICON_WIFI_OFF; colour = COL_WARN; break;
     }
     field(F_NET, 288, 3, 24, HEAD_H - 6, icon, FONT_ICONS, colour, COL_BG, MC_DATUM);
 }
@@ -692,9 +692,9 @@ void DisplayManager::drawValues(uint32_t now_ms, MenuSystem &menu,
                 const StaState sta = st.net ? st.net->sta : StaState::OFF;
                 rowValue(F3, sta == StaState::CONNECTED  ? "connected"
                            : sta == StaState::CONNECTING ? "connecting"
-                           : sta == StaState::GAVE_UP    ? "not found" : "not set up",
+                           : sta == StaState::WAITING    ? "will retry" : "not set up",
                          sta == StaState::CONNECTED ? COL_OK
-                           : sta == StaState::GAVE_UP ? COL_WARN : COL_TEXT);
+                           : sta == StaState::WAITING ? COL_WARN : COL_TEXT);
                 snprintf(buf, sizeof buf, "%u KB", (unsigned)(ESP.getFreeHeap() / 1024));
                 rowValue(F4, buf, COL_TEXT);
             }
@@ -784,9 +784,9 @@ void DisplayManager::drawValues(uint32_t now_ms, MenuSystem &menu,
             const char *sta = "not set up";
             if (n.sta == StaState::CONNECTING) sta = "connecting";
             if (n.sta == StaState::CONNECTED)  sta = WIFI_STA_SSID;
-            if (n.sta == StaState::GAVE_UP)    sta = "not found";
+            if (n.sta == StaState::WAITING)    sta = "not found, will retry";
             rowValue(F2, sta, n.sta == StaState::CONNECTED ? COL_OK
-                            : n.sta == StaState::GAVE_UP   ? COL_WARN : COL_TEXT);
+                            : n.sta == StaState::WAITING   ? COL_WARN : COL_TEXT);
             rowValue(F3, n.staIp[0] ? n.staIp : "---", COL_TEXT);
             fmtTime(buf, sizeof buf, n.epoch, "%d-%m-%Y %H:%M:%S", "not set");
             rowValue(F4, buf, COL_TEXT);

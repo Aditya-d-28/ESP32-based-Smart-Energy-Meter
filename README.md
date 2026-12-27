@@ -152,7 +152,7 @@ The home screen changes by itself between live readings, energy and status.
 | Statistics | Highest and average power, and lowest and highest voltage, this session |
 
 At the top right are the time and the router connection: green when connected,
-grey while connecting, amber when not found. Rings instead of the Wi-Fi symbol
+grey while connecting, amber when not found (it tries again every 5 minutes). Rings instead of the Wi-Fi symbol
 mean no router is set up. `---` means there is no reading.
 
 **Make a bill:** open Billing → Current Bill and hold the knob for 1 second. This
@@ -196,6 +196,7 @@ These are in `src/config.h`, except the tariff.
 | `POWER_CUTOFF_W` | Power at or below this is counted as zero (default 5 W) |
 | `ENC_REVERSED` | Set to `true` if the knob works backwards |
 | `ENC_STEPS_PER_DETENT` | Raise it if one click moves two rows, lower it if two clicks move one |
+| `STA_RETRY_MS` | How often to look for the router again when it is missing (default 5 minutes). Each try can briefly disconnect phones from the meter's hotspot |
 | `NVS_SAVE_MS` | How often the total is saved (default 60 s). Saving much more often wears out the flash memory |
 | Tariff rates | In `src/Billing.h`. Update them when BESCOM changes its rates |
 
@@ -218,7 +219,7 @@ The meter may show a small power even with nothing connected. To set the cutoff:
 | Bill says "date unknown" | Check the RTC wiring, or connect the meter to the internet once |
 | "UPI not set up" | Fill in `UPI_VPA` in `secrets.h` and upload again |
 | Phone cannot open the dashboard | Join the meter's own Wi-Fi, and turn off mobile data if the page does not load |
-| Blynk shows the device offline | Check the router name and password. The meter stops trying after 30 seconds, so restart it |
+| Blynk shows the device offline | Check the router name and password. The meter tries again every 5 minutes, so after a power cut give it a few minutes |
 
 ## Good to know
 
