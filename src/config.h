@@ -147,6 +147,11 @@ static constexpr uint16_t HTTP_PORT = 80;
 // has to follow it — which knocks phones off the dashboard. So it gives up.
 static constexpr uint32_t STA_GIVEUP_MS = 30000;
 
+// Start of one router attempt to the start of the next. After a power cut the
+// router boots slower than the meter, so the first attempt often misses it.
+static constexpr uint32_t STA_RETRY_MS = 300000;
+static_assert(STA_RETRY_MS > STA_GIVEUP_MS, "a retry must not start before the last one ends");
+
 // Blynk push period, set by BLYNK_LIVE in secrets.h. Every value sent is one
 // message against the free plan's 30k/month.
 static constexpr uint32_t BLYNK_PUSH_MS = BLYNK_LIVE ? 5000 : 300000;

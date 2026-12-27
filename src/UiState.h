@@ -2,19 +2,13 @@
 #include <stdint.h>
 #include "Billing.h"
 #include "MeterReader.h"
+#include "StaLink.h"
 
 // =============================================================================
 //  One frame's worth of state, gathered by main.cpp and read by both the TFT
 //  (DisplayManager) and the web dashboard (NetManager). Neither of them talks
 //  to the meter or the store directly.
 // =============================================================================
-
-enum class StaState : uint8_t {
-    OFF,          // no router configured
-    CONNECTING,
-    CONNECTED,
-    GAVE_UP,      // router absent or refused; hotspot-only until reboot
-};
 
 struct NetStatus {
     char     apIp[16]  = "";

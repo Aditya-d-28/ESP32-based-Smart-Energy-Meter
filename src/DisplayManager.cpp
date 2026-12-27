@@ -592,7 +592,7 @@ void DisplayManager::drawValues(uint32_t now_ms, MenuSystem &menu,
             const char *sta = "not set up";
             if (n.sta == StaState::CONNECTING) sta = "connecting...";
             if (n.sta == StaState::CONNECTED)  sta = WIFI_STA_SSID;
-            if (n.sta == StaState::GAVE_UP)    sta = "not found - gave up";
+            if (n.sta == StaState::WAITING)    sta = "not found - will retry";
             field(F2, 120, 106 + 7, sta, 2, COL_TEXT, false);
             field(F3, 120, 142 + 7, n.staIp[0] ? n.staIp : "---", 2, COL_TEXT, false);
             fmtTime(buf, sizeof buf, n.epoch, "%d-%m-%Y %H:%M:%S", "not synced");
