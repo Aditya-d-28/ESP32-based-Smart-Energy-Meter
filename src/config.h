@@ -79,6 +79,7 @@ static constexpr uint32_t NVS_SAVE_MS        = 60000;  // see endurance note in 
 static constexpr uint32_t SERIAL_CSV_MS      = 5000;   // one CSV line for the report
 static constexpr uint32_t DISPLAY_REFRESH_MS = 250;    // value repaint cadence
 static constexpr uint32_t HOME_CYCLE_MS      = 4000;   // HOME page auto-advance
+static constexpr uint32_t MENU_TIMEOUT_MS    = 30000;  // idle in any menu page before HOME
 static constexpr uint32_t SPLASH_MS          = 2000;   // splash hold, non-blocking
 static constexpr uint32_t BACKLIGHT_DIM_MS   = 60000;  // idle before dimming
 static constexpr uint32_t DEBOUNCE_MS        = 40;     // push switch + BACK

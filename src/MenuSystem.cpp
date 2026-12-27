@@ -58,7 +58,10 @@ void MenuSystem::goTo(int8_t idx, uint32_t now_ms) {
 }
 
 void MenuSystem::tick(uint32_t now_ms) {
-    if (node().screen != ScreenId::HOME) return;
+    if (node().screen != ScreenId::HOME) {
+        if (elapsedMs(now_ms, lastInputMs_) >= MENU_TIMEOUT_MS) goTo(NODE_HOME, now_ms);
+        return;
+    }
     if (elapsedMs(now_ms, lastCycleMs_) < HOME_CYCLE_MS) return;
     lastCycleMs_ = now_ms;
     homePage_    = (uint8_t)((homePage_ + 1) % HOME_PAGES);
@@ -67,6 +70,7 @@ void MenuSystem::tick(uint32_t now_ms) {
 
 MenuAction MenuSystem::handle(UiEvent e, uint32_t now_ms) {
     const MenuNode &n = node();
+    lastInputMs_ = now_ms;  // any input at all restarts the return-to-HOME timer
 
     // ---- HOME: a carousel, not a list ---------------------------------------
     if (n.screen == ScreenId::HOME) {

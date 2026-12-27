@@ -286,6 +286,34 @@ static void testHomeCarousel() {
     assert(m.homePage() == page);
 }
 
+static void testMenuTimeout() {
+    // Every page below HOME returns there on its own: the menu, a sub-list and
+    // the leaves. Start just short of the millis() wrap to cross it on the way.
+    const uint32_t t = 0xFFFFFFFFu - 5000;
+    for (int depth = 1; depth <= 3; depth++) {
+        MenuSystem m;
+        m.handle(UiEvent::SELECT, t);
+        if (depth >= 2) selectChild(m, M_BILLING, t);
+        if (depth >= 3) selectChild(m, B_PAY, t);
+        m.takeLayoutDirty();
+        m.tick(t + MENU_TIMEOUT_MS - 1);
+        assert(m.screen() != ScreenId::HOME);
+        m.tick(t + MENU_TIMEOUT_MS);
+        assert(m.screen() == ScreenId::HOME);
+        assert(m.takeLayoutDirty());  // the display must repaint
+    }
+
+    // Any input restarts the wait, even one that does nothing on that page.
+    MenuSystem m;
+    m.handle(UiEvent::SELECT, 0);
+    selectChild(m, M_ENERGY, 0);
+    m.handle(UiEvent::SCROLL_DOWN, 15000);
+    m.tick(15000 + MENU_TIMEOUT_MS - 1);
+    assert(m.screen() == ScreenId::ENERGY);
+    m.tick(15000 + MENU_TIMEOUT_MS);
+    assert(m.screen() == ScreenId::HOME);
+}
+
 // Walk `steps` legal quadrature transitions in one direction. A physical detent
 // is ENC_STEPS_PER_DETENT of these, which is exactly the thing being asserted —
 // so this counts transitions and never assumes how many make a click.
@@ -438,6 +466,7 @@ int main() {
     testNavigation();
     testActions();
     testHomeCarousel();
+    testMenuTimeout();
     testEncoder();
     std::printf("all checks passed\n");
     return 0;

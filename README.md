@@ -140,6 +140,7 @@ pio run -e esp32doit-devkit-v1 -t upload
 | Press BACK | Go back one level |
 
 The home screen changes by itself between live readings, energy and status.
+Any other page returns to the home screen after 30 seconds without input.
 
 ![The meter's screens](docs/screens.png)
 

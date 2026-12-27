@@ -56,7 +56,8 @@ public:
 
     MenuAction handle(UiEvent e, uint32_t now_ms);
 
-    // Advances the HOME carousel. Safe to call every loop.
+    // Advances the HOME carousel, and returns any other page to HOME after
+    // MENU_TIMEOUT_MS without input. Safe to call every loop.
     void tick(uint32_t now_ms);
 
     const MenuNode &node()  const;
@@ -81,6 +82,7 @@ private:
     uint8_t  cursor_       = 0;
     uint8_t  homePage_     = 0;
     uint32_t lastCycleMs_  = 0;
+    uint32_t lastInputMs_  = 0;
     uint32_t confirmedAtMs_ = 0;
     bool     layoutDirty_  = true;
 };
